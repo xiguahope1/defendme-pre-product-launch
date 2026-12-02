@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Session{% endblock %}
+{% block main %}{% set u = d.user %}
+<p class="eyebrow"><a href="{{ url_for('admin.index') }}">Admin</a> · Session</p>
+<h1 style="font-size:36px">{{ u.profile.full_name or u.email }} · {{ WORK_TYPE_BY_ID.get(d.work_type, {}).get('label', d.work_type) }}</h1>
+<p class="mute" style="margin:8px 0 20px">{{ u.profile.university }} · {{ d.title }} · attempt {{ a.number }} · {{ STATUS.get(a.status, a.status) }} · prompt {{ a.prompt_version }} · {{ a.model }}
+{% if a.rating %} · rated {{ a.rating.usefulness }}, recommend {{ a.rating.nps if a.rating.nps is not none else '–' }}/10{% endif %}</p>
+{% if d.team_sections %}<p class="notice small" style="margin-bottom:12px">Group work. Student wrote: {{ d.team_sections }}</p>{% endif %}
+{% if d.other_description %}<p class="notice small" style="margin-bottom:12px">Description: {{ d.other_description }}</p>{% endif %}
+{% if a.error %}<p class="notice small err" style="margin-bottom:12px">Error: {{ a.error }}</p>{% endif %}
+{% if a.rating and a.rating.comment %}<p class="notice" style="margin-bottom:12px">“{{ a.rating.comment }}”</p>{% endif %}
+<details class="fb" style="margin-bottom:16px"><summary style="cursor:pointer"><b>File excerpt</b> ({{ d.file.pages if d.file else '?' }} pages, {{ d.file.word_count if d.file else '?' }} words) · <a href="{{ url_for('admin.session_file', attempt_id=a.id) }}" target="_blank">Open PDF</a></summary>
+<pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0">{{ excerpt }}</pre></details>
+<div class="list">{% for q in a.questions %}<div class="fb">
+ <p class="small mute">Question {{ q.n }} · {{ q.ref }} · {{ q.angle }}{% if q.rating %} · realistic: {{ 'Yes' if q.rating.realistic else 'No' }}{% endif %}</p>
+ <b>{{ q.text }}</b>
+ {% if q.answer %}<p class="small"><span class="mute">Transcript ({{ q.answer.duration_seconds }}s{% if q.answer.rerecord_count %}, {{ q.answer.rerecord_count }} re-records{% endif %}):</span> {{ q.answer.transcript or '(not transcribed yet)' }}</p>{% endif %}
+ {% if q.feedback %}<p class="small ok">✓ {{ q.feedback.worked }}</p><p class="small">→ {{ q.feedback.fix }}</p><p class="small mute">↻ {{ q.feedback.rehearse }}</p>{% endif %}
+</div>{% else %}<p class="mute">No questions yet.</p>{% endfor %}</div>
+{% endblock %}

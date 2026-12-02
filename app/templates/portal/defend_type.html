@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}New defence{% endblock %}
+{% block main %}<div class="head"><div><p class="eyebrow">New defence · step 1 of 3</p><h1>What do you want to defend?</h1></div></div>
+<div class="grid">{% for t in types %}<a class="card" href="{{ url_for('portal.defend_upload', work_type=t.id) }}"><h3>{{ t.label }}</h3><p class="mute">{{ t.desc }}</p></a>{% endfor %}</div>{% endblock %}

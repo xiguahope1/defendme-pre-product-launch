@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Create your account{% endblock %}
+{% block main %}<div class="auth-wrap"><form class="card form" method="post" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p class="eyebrow">Currently free for students</p><h1 style="font-size:36px">Create your account</h1>
+<div class="field"><label for="em">University or personal email</label><input id="em" name="email" type="email" value="{{ form.email }}" placeholder="name@university.ac.uk" autocomplete="email" required></div>
+<div class="field"><label for="pw">Password</label><input id="pw" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8"></div>
+<label class="check small"><input type="checkbox" name="terms"> <span>I agree to the <a href="{{ url_for('public.terms') }}" target="_blank">terms</a> and <a href="{{ url_for('public.privacy') }}" target="_blank">privacy notice</a>.</span></label>
+{% if error == 'exists' %}<p class="err" role="alert">An account with this email already exists. <a href="{{ url_for('auth.login') }}">Log in instead.</a></p>
+{% elif error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<button class="btn">Create account</button>
+<p class="small mute">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p></form></div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% block main %}<div class="auth-wrap"><form class="card form" method="post" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p class="eyebrow">Welcome back</p><h1 style="font-size:36px">Log in</h1>
+<div class="field"><label for="em">University or personal email</label><input id="em" name="email" type="email" value="{{ email }}" placeholder="name@university.ac.uk" autocomplete="email" required></div>
+<div class="field"><label for="pw">Password</label><input id="pw" name="password" type="password" placeholder="At least 8 characters" autocomplete="current-password" required></div>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<button class="btn">Log in</button>
+<p class="small mute"><a href="{{ url_for('auth.reset') }}">Forgot your password?</a></p>
+<p class="small mute">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p></form></div>{% endblock %}

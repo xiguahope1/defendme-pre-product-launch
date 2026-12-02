@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}{{ d.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><p class="eyebrow">New defence · step 3 of 3{% if a.number > 1 %} · attempt {{ a.number }}{% endif %}</p><h1>Defend it out loud.</h1></div>
+ <button class="btn ghost" type="button" data-dialog="leave">Leave</button></div>
+
+<div id="check" class="card stack" style="max-width:640px">
+ <h2>Check your camera and mic</h2>
+ <p class="mute">We'll ask for permission to use them. Answers are recorded one at a time and saved as you go. Use a laptop in a quiet place if you can.</p>
+ <video id="preview" class="cam hidden" autoplay muted playsinline></video>
+ <div class="row"><div class="lbl">Mic level</div><div style="flex:1;max-width:220px;height:8px;border-radius:4px;background:var(--stone-300);overflow:hidden"><div id="lvl" style="height:100%;width:0;background:var(--graphite)"></div></div></div>
+ <p class="err" id="permerr" role="alert"></p>
+ <div class="row"><button class="btn" id="allow" type="button">Allow camera and mic</button><button class="btn ghost" id="audioonly" type="button">Use mic only</button><button class="btn hidden" id="ready" type="button">Start question {{ start + 1 }}</button></div>
+</div>
+
+<div id="stage" class="hidden">
+ <div class="slate" id="slate">
+  <div class="row" style="justify-content:space-between"><span class="lab">Interviewer · question <span id="qn"></span> of {{ qs|length }}</span><span class="lab" id="clock">0:00</span></div>
+  <div class="prog" id="prog">{% for q in qs %}<i></i>{% endfor %}</div>
+  <p class="q" id="qtext" aria-live="polite"></p>
+  <p class="lab" id="qref"></p>
+  <div class="row" style="margin-top:16px;align-items:flex-end;gap:16px">
+   <video id="cam" class="cam hidden" autoplay muted playsinline style="max-width:200px"></video>
+   <div class="row">
+    <button class="btn light" id="rec" type="button">Record answer</button>
+    <button class="btn rec hidden" id="stop" type="button">Stop recording</button>
+    <button class="btn ghost onslate hidden" id="next" type="button">Next question</button>
+   </div>
+  </div>
+  <p class="lab" id="up" aria-live="polite" style="margin-top:12px"></p>
+  <p class="err" id="err" role="alert" style="color:#F2A39C;margin-top:6px"></p>
+ </div>
+ <p class="mute small" style="margin-top:12px">Take about two minutes per answer (3 minutes maximum). You can re-record before moving on.</p>
+ <form id="finish" method="post" action="{{ url_for('portal.finish', attempt_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+</div>
+
+<dialog id="leave"><form method="post" action="{{ url_for('portal.leave', attempt_id=a.id) }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <h2>Leave this defence?</h2><p class="mute">Answers you've recorded are saved. You can resume from My defences.</p>
+ <div class="row"><button class="btn">Leave</button><button class="btn ghost" type="button" data-close>Keep going</button></div></form></dialog>
+{% endblock %}
+{% block scripts %}
+<script>window.DM={qs:{{ qs|tojson }},start:{{ start }},uploadUrl:"{{ url_for('portal.upload_answer', question_id='QID') }}",csrf:"{{ csrf_token() }}"};</script>
+<script src="{{ url_for('static', filename='record.js') }}"></script>
+{% endblock %}

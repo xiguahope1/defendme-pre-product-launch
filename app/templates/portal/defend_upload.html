@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Upload your work{% endblock %}
+{% block main %}
+<div class="head"><div><p class="eyebrow">New defence · step 2 of 3 · {{ wt.label }}</p><h1>{{ 'Upload your CV' if wt.id=='cv' else 'Upload your work' }}</h1></div><a class="btn ghost" href="{{ url_for('portal.defend_new') }}">Change type</a></div>
+<form class="card stack" id="upform" method="post" enctype="multipart/form-data" style="max-width:640px;gap:16px" novalidate>
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="drop">
+  {% if wt.id == 'cv' and cv_file %}<label class="check"><input type="checkbox" name="use_saved_cv" id="usecv" value="1"> <span>Use the CV from my profile ({{ cv_file.original_name }})</span></label>{% endif %}
+  <p id="fname">Text-based PDF, up to 30 pages and 25 MB. Scanned, image-only, password-protected and Excel files cannot be read.</p>
+  <div class="row"><label class="btn ghost" for="file">Choose file</label><input type="file" id="file" name="file" accept="application/pdf,.pdf" class="hidden"></div>
+ </div>
+ {% if wt.id == 'other' %}<div class="field"><label for="od">Describe your work in one line</label><input id="od" name="other_description" value="{{ form.other_description }}" placeholder="A sustainability bond analysis for my coursework"></div>{% endif %}
+ {% if wt.id != 'cv' %}
+ <label class="check"><input type="checkbox" name="team" id="team" {% if form.team %}checked{% endif %}> <span>This was a group project</span></label>
+ <div class="field {% if not form.team %}hidden{% endif %}" id="teamf"><label for="ts">Which sections did you write?</label><input id="ts" name="team_sections" value="{{ form.team_sections }}" placeholder="For example: I built the DCF and comps, pages 12 to 16"></div>
+ {% endif %}
+ <label class="check"><input type="checkbox" name="consent" {% if form.consent %}checked{% endif %}> <span>I agree to be recorded. Recordings are private to me, stored by Vantedge, and I can delete them any time.</span></label>
+ <p class="err" id="err" role="alert">{% if error %}{{ error }}{% if pages_link %} <a href="{{ url_for('portal.help') }}#pages">How to save some pages as a new PDF</a>{% endif %}{% endif %}</p>
+ <div id="busy" class="row hidden"><span class="spinner"></span><span class="mute">Uploading and reading your file<span id="pct"></span></span></div>
+ <div class="row"><button class="btn" id="go">Start my defence</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(()=>{const f=document.getElementById('file'),fn=document.getElementById('fname'),err=document.getElementById('err'),form=document.getElementById('upform');
+const team=document.getElementById('team');if(team)team.onchange=()=>document.getElementById('teamf').classList.toggle('hidden',!team.checked);
+f.onchange=()=>{const x=f.files[0];if(!x)return;err.textContent='';
+ if(!/\.pdf$/i.test(x.name)&&x.type!=='application/pdf'){err.textContent='Please upload a PDF. Save Excel models, Word documents and slides as PDF first.';f.value='';return}
+ if(x.size>25*1024*1024){err.textContent='This file is over 25 MB. Compress it, or upload only the section you want to defend.';f.value='';return}
+ fn.innerHTML='<b></b> ready';fn.querySelector('b').textContent=x.name;const u=document.getElementById('usecv');if(u)u.checked=false};
+form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form);const btn=document.getElementById('go');
+ btn.disabled=true;document.getElementById('busy').classList.remove('hidden');err.textContent='';
+ const xhr=new XMLHttpRequest();xhr.open('POST',location.href);xhr.timeout=120000;
+ xhr.upload.onprogress=ev=>{if(ev.lengthComputable)document.getElementById('pct').textContent=' ('+Math.round(ev.loaded/ev.total*100)+'%)'};
+ const fail=m=>{btn.disabled=false;document.getElementById('busy').classList.add('hidden');err.textContent=m};
+ xhr.onload=()=>{if(xhr.responseURL&&xhr.responseURL!==location.href&&xhr.status<400){location.href=xhr.responseURL;return}
+  if(xhr.status>=400||xhr.responseURL===location.href){const d=new DOMParser().parseFromString(xhr.responseText,'text/html');const m=d.getElementById('err');fail(m?m.textContent.trim()||'Upload failed. Check your connection and try again.':'Upload failed. Check your connection and try again.');if(m&&m.querySelector('a'))err.innerHTML=m.innerHTML;return}
+  location.href=xhr.responseURL};
+ xhr.onerror=xhr.ontimeout=()=>fail('Upload failed. Check your connection and try again.');xhr.send(fd)};})();
+</script>{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Create your profile{% endblock %}
+{% block main %}<div style="max-width:620px;margin:0 auto">
+<p class="eyebrow">Create your profile · step {{ step }} of 3</p>
+<div class="prog light" style="margin-bottom:22px">{% for i in [1,2,3] %}<i class="{{ 'on' if i<=step }}"></i>{% endfor %}</div>
+<form class="card form" method="post" enctype="multipart/form-data" style="max-width:none" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="step" value="{{ step }}">
+{% if step == 1 %}
+ <h1 style="font-size:34px">About you</h1>
+ <div class="field"><label for="n">Full name</label><input id="n" name="full_name" value="{{ p.full_name or '' }}" autocomplete="name"></div>
+ <div class="field"><label for="u">University</label><input id="u" name="university" value="{{ p.university or '' }}" placeholder="London School of Economics"></div>
+ <div class="field"><label for="y">Year of study</label><select id="y" name="year_of_study"><option value="">Choose one</option>{% for y in years %}<option {% if p.year_of_study==y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+ <div class="field"><label for="li">LinkedIn profile (optional)</label><input id="li" name="linkedin_url" type="url" inputmode="url" value="{{ request.form.get('linkedin_url', p.linkedin_url or '') }}" placeholder="linkedin.com/in/your-name" autocomplete="url"></div>
+{% if acq is not none %}<div class="field"><label for="src">How did you hear about DefendMe?</label><select id="src" name="source"><option value="">Choose one</option>{% for s in sources %}<option {% if acq.source==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>{% endif %}
+ <label class="check small"><input type="checkbox" name="contact_ok" {% if current_user.contact_ok %}checked{% endif %}> <span>Vantedge may contact me about my experience (optional)</span></label>
+{% elif step == 2 %}
+ <h1 style="font-size:34px">What are you applying for?</h1><p class="mute">We use this to fit your preparation.</p>
+ <p class="lbl">Roles</p><div class="row">{% for r in roles %}<label class="chip"><input type="checkbox" name="roles" value="{{ r }}" {% if r in (p.roles or []) %}checked{% endif %}>{{ r }}</label>{% endfor %}</div>
+ <p class="lbl">Firm types</p><div class="row">{% for f in firms %}<label class="chip"><input type="checkbox" name="firm_types" value="{{ f }}" {% if f in (p.firm_types or []) %}checked{% endif %}>{{ f }}</label>{% endfor %}</div>
+ <div class="field"><label for="l">Where</label><select id="l" name="location">{% for l in locations %}<option {% if p.location==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+{% else %}
+ <h1 style="font-size:34px">Get ready for your first defence</h1>
+ <div class="field"><label for="d">Next interview date (optional)</label><input id="d" type="date" name="interview_date" value="{{ p.interview_date.isoformat() if p.interview_date else '' }}"></div>
+ <div class="field"><label for="cv">Your CV (optional, PDF)</label><input id="cv" type="file" name="cv" accept="application/pdf,.pdf" style="padding:10px"><p class="small mute">We'll use it for "Defend your CV". Only you can see it.</p></div>
+{% endif %}
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<div class="row">{% if step > 1 %}<button class="btn ghost" name="action" value="back">Back</button>{% endif %}
+<button class="btn" name="action" value="next">{{ 'Continue' if step < 3 else 'Finish and go to my dashboard' }}</button></div>
+</form></div>{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block title %}Feedback: {{ d.title }}{% endblock %}
+{% block main %}
+<div class="head"><div><p class="eyebrow">Only you can see this{% if a.number > 1 %} · attempt {{ a.number }}{% endif %}</p><h1>Your defence: {{ d.title }}</h1></div>
+ <div class="row">
+  <form method="post" action="{{ url_for('portal.try_again', defence_id=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Try again</button></form>
+  <a class="btn ghost" href="{{ url_for('portal.defences') }}">Back to My defences</a></div></div>
+{% if d.attempts|length > 1 %}<p class="small mute" style="margin:-12px 0 16px">Attempts: {% for x in d.attempts %}{% if x.status == 'feedback_ready' %}<a href="{{ url_for('portal.feedback', attempt_id=x.id) }}" {% if x.id == a.id %}aria-current="page" style="font-weight:600"{% endif %}>{{ x.number }}</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</p>{% endif %}
+{% if a.summary %}{% set s = a.summary %}
+<div class="card stack summary" style="margin-bottom:16px">
+ <p class="eyebrow" style="margin:0">Overall</p>
+ <p class="verdict">{{ s.verdict }}</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+  <div><p class="lbl">Keep doing</p><p class="ok">{{ s.strongest }}</p></div>
+  <div><p class="lbl">Fix first</p><p>{{ s.priority_fix }}</p></div>
+  <div><p class="lbl">Practise before your next attempt</p><p>{{ s.next_step }}</p></div>
+ </div>
+</div>{% endif %}
+<div class="list">
+{% for q in a.questions %}
+ <div class="fb" id="q{{ q.n }}">
+  <p class="mute small">Question {{ q.n }}{% if q.ref %} · {{ q.ref }}{% endif %}</p>
+  <p><b>{{ q.text }}</b></p>
+  {% if q.feedback %}
+  <p class="ok"><b>What worked</b> · {{ q.feedback.worked }}</p>
+  <p><b>What to fix</b> · {{ q.feedback.fix }}</p>
+  <p class="mute"><b>Rehearse</b> · {{ q.feedback.rehearse }}</p>
+  {% if q.feedback.example %}<p class="example"><b>Try opening with</b> · “{{ q.feedback.example }}”</p>{% endif %}
+  {% endif %}
+  {% if q.answer and q.answer.storage_key %}
+  <details><summary class="small" style="cursor:pointer">Play my answer{% if q.answer.transcript and not q.answer.transcript.startswith('[') %} and read the transcript{% endif %}</summary>
+   {% if q.answer.mime and q.answer.mime.startswith('audio') %}<audio controls preload="none" src="{{ url_for('portal.answer_media', question_id=q.id) }}" style="width:100%;margin-top:10px"></audio>
+   {% else %}<video controls preload="none" playsinline src="{{ url_for('portal.answer_media', question_id=q.id) }}" style="width:100%;max-width:480px;border-radius:12px;margin-top:10px"></video>{% endif %}
+   {% if q.answer.transcript %}<p class="small mute" style="margin-top:8px">{{ q.answer.transcript }}</p>{% endif %}
+  </details>{% endif %}
+  <form class="row small qr" method="post" action="{{ url_for('portal.question_realistic', question_id=q.id) }}" style="gap:8px">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+   <span class="mute">Was this a realistic interview question?</span>
+   {% set rv = q.rating.realistic if q.rating else none %}
+   <button class="chip" name="realistic" value="yes" aria-pressed="{{ 'true' if rv == true else 'false' }}" style="min-height:34px;padding:4px 12px">Yes</button>
+   <button class="chip" name="realistic" value="no" aria-pressed="{{ 'true' if rv == false else 'false' }}" style="min-height:34px;padding:4px 12px">No</button>
+  </form>
+ </div>
+{% endfor %}
+</div>
+<div class="card stack" id="rate" style="margin-top:16px">
+{% if a.rating %}<h3>Thanks for your feedback.</h3><p class="mute">It helps us improve the questions and feedback.</p>
+{% else %}
+<form method="post" action="{{ url_for('portal.rate', attempt_id=a.id) }}" class="stack">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <h3>How useful was this defence?</h3>
+ <div class="row">{% for v,l in [('very','Very useful'),('somewhat','Somewhat useful'),('not','Not useful')] %}<label class="chip"><input type="radio" name="usefulness" value="{{ v }}">{{ l }}</label>{% endfor %}</div>
+ <p class="small mute">How likely are you to recommend DefendMe to a friend? (0 = not likely, 10 = very likely)</p>
+ <div class="row" style="gap:6px">{% for n in range(11) %}<label class="chip" style="min-width:40px;justify-content:center;padding:6px 10px"><input type="radio" name="nps" value="{{ n }}">{{ n }}</label>{% endfor %}</div>
+ <div class="field"><label for="rc">What should we improve? (optional)</label><textarea id="rc" name="comment" rows="3"></textarea></div>
+ <button class="btn" style="justify-self:start">Send feedback</button>
+</form>{% endif %}
+</div>
+<p class="mute small" style="margin-top:12px">Feedback is written by AI and is private to you. It is not a score and is never shown to firms.</p>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('form.qr').forEach(f=>f.addEventListener('click',e=>{const b=e.target.closest('button[name=realistic]');if(!b)return;e.preventDefault();
+ const fd=new FormData(f);fd.set('realistic',b.value);
+ fetch(f.action,{method:'POST',body:fd,headers:{'X-Requested-With':'fetch'},credentials:'same-origin'}).then(r=>{if(r.ok)f.querySelectorAll('button[name=realistic]').forEach(x=>x.setAttribute('aria-pressed',x===b))})}));
+</script>{% endblock %}

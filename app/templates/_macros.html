@@ -1,0 +1,24 @@
+{% macro defence_item(d, back) %}
+{% set a = d.latest %}
+<div class="item">
+  <div><b>{{ d.title }}</b>
+    <p class="mute small">{{ WORK_TYPE_BY_ID.get(d.work_type, {}).get('label', d.work_type) }} · {{ d.created_at|dmy }} · {{ d.attempts|length }} attempt{{ 's' if d.attempts|length != 1 }} · {{ STATUS.get(a.status, a.status) if a else '' }}</p>
+    {% set s = d.latest_summary %}{% if s and s.priority_fix %}<p class="small" style="margin-top:6px;max-width:62ch"><b>Fix next</b> · {{ s.priority_fix }}</p>{% endif %}</div>
+  <div class="row">
+    {% if a and a.status == 'feedback_ready' %}<a class="btn ghost" href="{{ url_for('portal.feedback', attempt_id=a.id) }}">Feedback</a>
+    {% elif a and a.status == 'in_progress' %}<a class="btn ghost" href="{{ url_for('portal.session_view', attempt_id=a.id) }}">Resume</a>
+    {% elif a %}<a class="btn ghost" href="{{ url_for('portal.session_view', attempt_id=a.id) }}">Open</a>{% endif %}
+    <button class="btn ghost" type="button" data-dialog="del-{{ d.id }}">Delete</button>
+  </div>
+  <dialog id="del-{{ d.id }}"><form method="post" action="{{ url_for('portal.delete_defence', defence_id=d.id) }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+    <h2>Delete this defence?</h2><p class="mute">The work and all recordings are removed. This cannot be undone.</p>
+    <div class="row"><button class="btn danger">Delete</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>
+</div>
+{% endmacro %}
+{% macro dialog_js() %}
+<script>
+document.addEventListener('click',e=>{const o=e.target.closest('[data-dialog]');if(o){document.getElementById(o.dataset.dialog).showModal()}
+ const c=e.target.closest('[data-close]');if(c){c.closest('dialog').close()}});
+</script>
+{% endmacro %}

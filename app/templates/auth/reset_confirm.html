@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Set a new password{% endblock %}
+{% block main %}<div class="auth-wrap"><form class="card form" method="post" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h1 style="font-size:36px">Set a new password</h1>
+<div class="field"><label for="pw">New password</label><input id="pw" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<button class="btn">Save password</button></form></div>{% endblock %}

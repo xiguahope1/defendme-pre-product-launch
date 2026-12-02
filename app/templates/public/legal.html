@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ 'Privacy notice' if which=='privacy' else 'Terms' }}{% endblock %}
+{% block main %}<div class="card stack" style="max-width:760px">
+<p class="eyebrow">Draft · to be written by Vantedge and checked by a professional before launch</p>
+{% if which == 'privacy' %}
+<h1 style="font-size:36px">Privacy notice</h1>
+<p>This page must say, in plain English, what DefendMe stores, why, where, for how long, who processes it, and how to delete it (PRD section 12).</p>
+<h3>What we store</h3><p class="mute">Your email, profile, the files you upload, your recorded answers, their transcripts and the feedback written about them.</p>
+<h3>Who processes it</h3><p class="mute">Anthropic (Claude, to write questions and feedback), the transcription provider, Supabase (database and file storage) and our email provider. We never send your name or email to the AI.</p>
+<h3>Who can see it</h3><p class="mute">Only you. Vantedge may review sessions and ratings to improve the questions and feedback. Nothing is shared with any firm.</p>
+<h3>Deleting it</h3><p class="mute">Delete any defence from My defences, or your whole account from Profile. Download a copy of your data from Profile at any time.</p>
+{% else %}
+<h1 style="font-size:36px">Terms</h1>
+<p class="mute">Vantedge to supply. Cover: who can use DefendMe, that students upload only their own work (or work they have the right to share), that feedback is AI-written practice notes and not a guarantee of any outcome, and that DefendMe is currently free for students.</p>
+{% endif %}
+<p class="small mute">Contact: <a href="https://vantedgeorg.com/#contact">vantedgeorg.com</a></p></div>{% endblock %}

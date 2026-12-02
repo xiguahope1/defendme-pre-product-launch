@@ -1,0 +1,283 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block head %}<style>
+/* Dashboard: layout from the DefendMe prototype (#home), scoped under .dmx */
+.dmx{--mute:#5E5A52;--line:#E3DFD6;
+ --q-bg:#F5F3EE;--q-panel:rgba(255,255,255,.5);--q-raise:#FFFFFF;--q-line:#E3DFD6;--q-line2:#CFCAC0;--q-ink:#0C0E1E;--q-mute:#5E5A52;--q-soft:#ECE9E0;--q-btn:#1B1916;--q-btnink:#ECE9E0;
+ --q-ok:#2F6B3F;--q-okbg:#E6EFE8;--q-bad:#9A2B1E;--q-badbg:#F6E9E6;--q-hint:#EFECE4;--q-shadow:0 1px 1px rgba(255,255,255,.6) inset,0 18px 40px -28px rgba(27,25,22,.35);
+ --g-base:#F5F3EE;--g-o1:rgba(196,189,176,.85);--g-o2:rgba(222,217,207,.95);--g-glass:rgba(255,255,255,.58);--g-gline:rgba(255,255,255,.85);--g-edge:rgba(27,25,22,.07);
+ --q-pt:#86560F;--q-ptbg:#F4EAD6;--ease:cubic-bezier(.2,.7,.2,1);color:var(--q-ink)}
+.dmx h1,.dmx h2,.dmx h3{font-family:"Schibsted Grotesk",Inter,sans-serif;text-wrap:balance}
+.dmx > section + section{margin-top:22px}
+.dmx > section.dmrecent{margin-top:40px}
+.dmx .dmnote{margin-bottom:16px}
+.dmx .dmfix p.fx{font-size:15px;color:var(--q-ink)}
+.dmx .dmrow .fixn{display:block;margin-top:4px;font-size:13px;color:var(--q-mute);max-width:62ch}
+.dmx .dmempty{padding:22px;border-radius:18px;border:1px dashed var(--q-line2);display:grid;gap:12px;justify-items:start}
+.dmx dialog{color:var(--ink)}
+.dmx.v4 .tagx{justify-self:start;width:max-content;max-width:calc(100% - 44px)}
+.dmx .mode form{display:contents}
+:root[data-theme="dark"] .dmx{--mute:#A29C90;--line:#2C2925;
+ --q-bg:#131210;--q-panel:rgba(255,255,255,.04);--q-raise:#23211D;--q-line:#2C2925;--q-line2:#3A3631;--q-ink:#EDEAE2;--q-mute:#A29C90;--q-soft:#2A2723;--q-btn:#ECE9E0;--q-btnink:#151412;
+ --q-ok:#94C9A0;--q-okbg:#1D2B21;--q-bad:#EBA597;--q-badbg:#33201C;--q-hint:#26231F;--q-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -28px rgba(0,0,0,.8);
+ --g-base:#171512;--g-o1:rgba(92,84,72,.55);--g-o2:rgba(62,57,49,.7);--g-glass:rgba(255,255,255,.045);--g-gline:rgba(255,255,255,.09);--g-edge:rgba(255,255,255,.07);--q-pt:#E8C27C;--q-ptbg:#2F2617}
+:root[data-theme="dark"] .dmx.v4 .mode.gl{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 50px -32px rgba(0,0,0,.7)}
+@media (max-width:900px){.dmx.v4 section.qhero.dmhero{grid-template-columns:minmax(0,1fr)}}
+:root[data-theme="dark"] .dmx.v4 .dmc-in input{background:rgba(255,255,255,.06);color-scheme:dark}
+:root[data-theme="dark"] .dmx.v4 .mcf,:root[data-theme="dark"] .dmx.v4 .mcb{background:#2A2723;border-color:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .dmx.v4 .cq{background:rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.dmx *,.dmx *::before,.dmx *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
+.dmx .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dmx .qb-b{font:500 14px Geist,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:12px;border:1px solid var(--q-line2);background:transparent;color:var(--q-ink);cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .1s}
+.dmx .qb-b:hover{border-color:var(--q-ink)}
+.dmx .qb-b:active{transform:scale(.98)}
+.dmx .qb-b svg{width:16px;height:16px;flex:none}
+.dmx .qb-b.solid{background:var(--q-btn);color:var(--q-btnink);border-color:var(--q-btn)}
+.dmx .qb-b.solid:hover{opacity:.92}
+.dmx .qb-b[aria-expanded=true]:not(.solid){background:var(--q-soft);border-color:var(--q-soft)}
+.dmx .qb-b.big{min-height:50px;padding:0 22px;font-size:15.5px;border-radius:14px}
+.dmx .qb-b kbd{font:500 11px Geist,sans-serif;opacity:.6;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:2px}
+.dmx .qb-b:disabled{cursor:not-allowed}
+.dmx.v4 .glow{position:relative;isolation:isolate;background:
+ radial-gradient(55% 80% at 104% 28%,var(--g-o1),transparent 70%),
+ radial-gradient(45% 70% at -6% 108%,var(--g-o2),transparent 70%),var(--g-base);border:1px solid var(--g-edge)}
+.dmx.v4 .glow::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 var(--g-gline);pointer-events:none}
+.dmx.v4 .qb-b{transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s,border-color .18s,color .18s}
+.dmx.v4 .qb-b:not(:disabled):hover{transform:translateY(-1px);border-color:var(--q-ink);box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+.dmx.v4 .qb-b:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none}
+.dmx.v4 .qb-b.solid:not(:disabled):hover{opacity:1;box-shadow:0 12px 24px -12px rgba(12,14,30,.6)}
+.dmx.v4 .qb-b.glass{background:var(--g-glass);border-color:var(--g-gline);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dmx.v4 .qb-b.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.dmx.v4 .qb-b svg{transition:transform .2s var(--ease)}
+.dmx.v4 .qb-b:hover svg:last-child:not(:first-child){transform:translateX(2px)}
+.dmx.v4 .qhero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);border-radius:30px;padding:clamp(24px,4vw,46px);box-shadow:0 30px 70px -45px rgba(27,25,22,.45)}
+.dmx.v4 .hl{display:grid;gap:18px;align-content:start}
+.dmx.v4 .pill{display:inline-flex;align-items:center;gap:8px;justify-self:start;font:500 13px Geist,sans-serif;padding:7px 12px;border-radius:999px;background:var(--g-glass);border:1px solid var(--g-gline);backdrop-filter:blur(10px);color:var(--q-ink)}
+.dmx.v4 .pill svg{width:15px;height:15px}
+.dmx.v4 .qhero h1{margin:0;font:600 clamp(26px,2.6vw,34px)/1.1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;color:var(--q-ink)}
+.dmx.v4 .qhero .src{margin:0;color:var(--q-mute);font-size:16px;line-height:1.55;max-width:56ch}
+.dmx.v4 .hcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dmx.v4 .st{display:grid;gap:6px;align-content:start;padding:18px;border-radius:20px;background:var(--g-glass);border:1px solid var(--g-gline);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-height:150px;transition:transform .25s var(--ease)}
+.dmx.v4 .st:hover{transform:translateY(-2px)}
+.dmx.v4 .st .k{display:flex;align-items:center;gap:7px;font:500 13px Geist,sans-serif;color:var(--q-mute)}
+.dmx.v4 .st .k svg{width:15px;height:15px}
+.dmx.v4 .st b{font:700 40px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em;color:var(--q-ink);font-variant-numeric:tabular-nums}
+.dmx.v4 .st b small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--q-mute)}
+.dmx.v4 .st .d{font-size:13px;line-height:1.4;color:var(--q-mute)}
+.dmx.v4 .st .qb-b{justify-self:start;margin-top:4px}
+.dmx.v4 .mode{position:relative;display:grid;gap:8px;align-content:start;text-align:left;font:inherit;color:var(--q-ink);background:var(--q-panel);border:1px solid var(--q-line);border-radius:22px;padding:20px;cursor:pointer;transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .2s}
+.dmx.v4 .mode:hover{transform:translateY(-4px);border-color:var(--q-line2);box-shadow:0 22px 40px -26px rgba(27,25,22,.5)}
+.dmx.v4 .mode:active{transform:translateY(-1px) scale(.99)}
+.dmx.v4 .mode h3{margin:0;font:600 19px "Schibsted Grotesk",sans-serif;letter-spacing:-.01em}
+.dmx.v4 .mode p{margin:0;font-size:14px;line-height:1.45;color:var(--q-mute)}
+.dmx.v4 .mode .ml{display:flex;align-items:center;gap:6px;margin-top:8px;font:500 13.5px Geist,sans-serif}
+.dmx.v4 .mode .ml svg{width:15px;height:15px;transition:transform .2s var(--ease)}
+.dmx.v4 .mode:hover .ml svg{transform:translateX(4px)}
+.dmx.v4 .sech{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.dmx.v4 .sech h2{margin:0;font:600 24px "Schibsted Grotesk",sans-serif;letter-spacing:-.015em;color:var(--q-ink)}
+.dmx.v4 .d{margin:0;font-size:13.5px;line-height:1.45;color:var(--q-mute)}
+@media(max-width:600px){.dmx.v4 .st{min-height:0;padding:14px}.dmx.v4 .st b{font-size:30px}}
+.dmx.v4 .qhero{position:relative}
+.dmx.v4 .mode .ml{margin-top:auto;padding-top:8px}
+.dmx.v4 .mode h3{margin-top:2px}
+.dmx.v4 .mode>*+*{margin-top:6px}
+.dmx.v4 .qhero h1.hook{font-size:clamp(40px,5.2vw,70px);line-height:1;letter-spacing:-.04em;font-weight:700;max-width:13ch;margin-top:4px}
+@media(max-width:600px){.dmx.v4 .qhero h1.hook{margin-top:44px}}
+.dmx.v4 .vcard{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:var(--g-glass);border:1px solid var(--g-gline);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s var(--ease)}
+.dmx.v4 .vcard:hover{transform:translateY(-2px)}
+.dmx.v4 .vcard .k{margin:0;font:500 13px Geist,sans-serif;color:var(--q-mute)}
+@media(max-width:600px){.dmx.v4 .qhero h1.hook{margin-top:0}}
+.dmx.v4 .mode{box-shadow:var(--q-shadow)}
+.dmx.v4 .mode:hover{background:rgba(255,255,255,.66)}
+.dmx.v4 .mode.gl{position:relative;overflow:hidden;isolation:isolate;padding:0 0 22px;gap:0;border-radius:26px;
+ background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.32))!important;border:1px solid rgba(255,255,255,.85)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 50px -32px rgba(27,25,22,.45);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+ transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.dmx.v4 .mode.gl:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 34px 60px -30px rgba(27,25,22,.5)}
+.dmx.v4 .mode.gl .spot{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.9),transparent 60%)}
+.dmx.v4 .mode.gl:hover .spot{opacity:1}
+.dmx.v4 .mode.gl>h3, .dmx.v4 .mode.gl>p, .dmx.v4 .mode.gl>.ml{margin-left:22px;margin-right:22px}
+.dmx.v4 .mode.gl>h3{margin-top:18px}
+.dmx.v4 .mode.gl>p{margin-top:6px}
+.dmx.v4 .viz{position:relative;height:150px;margin:8px 8px 0;border-radius:20px;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(70% 90% at 100% 0%,var(--g-o1),transparent 70%),radial-gradient(60% 80% at 0% 100%,var(--g-o2),transparent 70%),var(--g-base);border:1px solid var(--g-gline)}
+.dmx.v4 .vflip{perspective:800px}
+.dmx.v4 .mc{position:relative;width:62%;height:92px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.4,1);transform:rotate(-3deg)}
+.dmx.v4 .mode.gl:hover .mc{transform:rotateY(180deg) rotate(3deg)}
+.dmx.v4 .mcf, .dmx.v4 .mcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.85);border:1px solid #fff;box-shadow:0 14px 30px -16px rgba(27,25,22,.5)}
+.dmx.v4 .mcb{transform:rotateY(180deg)}
+.dmx.v4 .mcf span, .dmx.v4 .mcb span{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px Geist,sans-serif;background:var(--q-btn);color:var(--q-btnink)}
+.dmx.v4 .mcb span{background:var(--q-ok);color:#fff}
+.dmx.v4 .mcf p, .dmx.v4 .mcb p{margin:0;font:600 13px/1.3 "Schibsted Grotesk",sans-serif;color:var(--q-ink)}
+.dmx.v4 .vflip::after{content:"";position:absolute;width:56%;height:84px;border-radius:14px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);transform:rotate(5deg) translate(10px,8px);z-index:-1}
+.dmx.v4 .vflip>.mc{z-index:1}
+.dmx.v4 .mode.gl .ml{margin-top:14px}
+@media(prefers-reduced-motion:reduce){.dmx.v4 .mode.gl{transform:none!important}}
+.dmx.v4 .mode.gl .ml{margin-top:auto;padding-top:14px}
+.dmx.v4 .dmhero{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:stretch}
+.dmx.v4 .dmhero .hl{align-content:center}
+.dmx.v4 .k svg{width:15px;height:15px}
+.dmx.v4 .dmc-in{display:flex;gap:8px}
+.dmx.v4 .dmc-in input{flex:1;min-width:0;min-height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--g-gline);background:rgba(255,255,255,.7);font:15px Geist,sans-serif;color:var(--q-ink)}
+.dmx.v4 .dmstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dmx.v4 .dmstats .st{min-height:0}
+.dmx.v4 .dmfeat{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;perspective:1200px}
+.dmx.v4 a.mode{text-decoration:none}
+.dmx.v4 .tagx{display:inline-block;align-self:flex-start;margin:16px 22px 0;font:600 11.5px Geist,sans-serif;padding:4px 10px;border-radius:99px;background:var(--q-btn);color:var(--q-btnink)}
+.dmx.v4 .tagx+h3{margin-top:10px!important}
+.dmx.v4 .vcv{grid-template-columns:auto auto;gap:14px}
+.dmx.v4 .cvdoc{width:96px;height:118px;border-radius:10px;background:#fff;box-shadow:0 14px 30px -16px rgba(27,25,22,.5);padding:12px 10px;display:grid;gap:7px;align-content:start;transform:rotate(-4deg);transition:transform .4s var(--ease)}
+.dmx.v4 .cvdoc i{height:5px;border-radius:3px;background:#E3DFD6}
+.dmx.v4 .cvdoc i.h{height:9px;width:60%;background:#1B1916}
+.dmx.v4 .cvdoc i.s{width:70%}
+.dmx.v4 .cvdoc i.hl{background:#E8C27C;box-shadow:0 0 0 3px rgba(232,194,124,.35);animation:qhl 2.4s ease-in-out infinite}
+.dmx.v4 .bub{max-width:180px;padding:10px 12px;border-radius:14px 14px 14px 4px;background:var(--q-btn);color:var(--q-btnink);font:500 13px/1.35 Geist,sans-serif;box-shadow:0 14px 30px -16px rgba(27,25,22,.6);transform:translateY(6px);transition:transform .4s var(--ease)}
+.dmx.v4 .mode.gl:hover .cvdoc{transform:rotate(0)}
+.dmx.v4 .mode.gl:hover .bub{transform:translateY(-4px)}
+.dmx.v4 .vcase{grid-template-columns:auto auto;gap:16px}
+.dmx.v4 .cbars{display:flex;align-items:flex-end;gap:6px;height:80px}
+.dmx.v4 .cbars i{width:16px;height:var(--h);border-radius:5px 5px 2px 2px;background:linear-gradient(var(--q-ink),rgba(27,25,22,.35));transform-origin:bottom;transition:transform .5s var(--ease)}
+.dmx.v4 .mode.gl:hover .cbars i{transform:scaleY(1.12)}
+.dmx.v4 .cq{font:700 18px "Schibsted Grotesk",sans-serif;color:var(--q-ok);padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.75)}
+.dmx.v4 .dmcase{cursor:default}
+.dmx.v4 .dmlist{display:grid;gap:10px}
+.dmx.v4 .dmrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--q-panel);border:1px solid var(--g-gline);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--q-shadow);transition:transform .2s var(--ease)}
+.dmx.v4 .dmrow:hover{transform:translateY(-2px)}
+.dmx.v4 .dmi{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--g-glass);border:1px solid var(--g-gline)}
+.dmx.v4 .dmi svg{width:19px;height:19px}
+.dmx.v4 .dmt{display:grid}
+.dmx.v4 .dmt b{font-weight:600}
+.dmx.v4 .dmt span{font-size:13px;color:var(--q-mute)}
+.dmx.v4 .dmst{font:600 12px Geist,sans-serif;padding:5px 10px;border-radius:99px}
+.dmx.v4 .dmst.r{background:var(--q-okbg);color:var(--q-ok)}
+@media(max-width:1000px){.dmx.v4 .dmfeat{grid-template-columns:1fr 1fr}.dmx.v4 .dmbig{grid-column:1/-1}.dmx.v4 .dmstats{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.dmx.v4 .dmfeat{grid-template-columns:minmax(0,1fr)}.dmx.v4 .dmrow{grid-template-columns:auto minmax(0,1fr);}.dmx.v4 .dmrow .dmst{grid-column:2;justify-self:start}.dmx.v4 .dmrow .row{grid-column:1/-1}}
+.dmx.v4 .lav{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F2EFE8;color:#16151B;font:700 12px Geist,sans-serif}
+.dmx.v4 .dmright{display:grid;gap:12px;align-content:center}
+.dmx.v4 .dmcount2{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:14px 16px}
+.dmx.v4 .dmcount2 .mini{position:relative;width:58px;height:58px;grid-row:span 2}
+.dmx.v4 .dmcount2 .mini svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dmx.v4 .dmcount2 circle{fill:none;stroke-width:9}
+.dmx.v4 .dmcount2 .tr{stroke:rgba(27,25,22,.08)}
+.dmx.v4 .dmcount2 .ta{stroke:var(--q-ink);stroke-linecap:round}
+.dmx.v4 .dmcount2 .mini b{position:absolute;inset:0;display:grid;place-items:center;font:700 18px "Schibsted Grotesk",sans-serif;color:var(--q-ink)}
+.dmx.v4 .mtx{display:grid}
+.dmx.v4 .mtx .k{display:flex;gap:6px;align-items:center}
+.dmx.v4 .mtx span{font:600 15px Geist,sans-serif;color:var(--q-ink)}
+.dmx.v4 .dmcount2 .dmc-in{grid-column:2}
+.dmx.v4 .vis .k{margin:0}
+.dmx.v4 .vB{display:grid;gap:12px;justify-items:start}
+.dmx.v4 .qs3{position:relative;width:100%;height:236px}
+.dmx.v4 .qq{position:absolute;left:0;right:0;display:flex;gap:12px;padding:16px;border-radius:20px;background:radial-gradient(60% 80% at 100% 0%,rgba(207,202,192,.22),transparent 60%),#16151B;color:#F2EFE8;box-shadow:0 24px 40px -24px rgba(12,14,30,.7);transition:transform .4s var(--ease)}
+.dmx.v4 .qq .k{color:#A9A397!important;font-size:12px}
+.dmx.v4 .qq .qt{margin:4px 0 0;font:500 15.5px/1.35 "Schibsted Grotesk",sans-serif}
+.dmx.v4 .qq.q0{top:0;z-index:3}
+.dmx.v4 .qq.q1{top:84px;z-index:2;transform:scale(.95);opacity:.85}
+.dmx.v4 .qq.q2{top:156px;z-index:1;transform:scale(.9);opacity:.6}
+.dmx.v4 .vB:hover .qq.q1{transform:scale(.95) translateY(10px)}
+.dmx.v4 .vB:hover .qq.q2{transform:scale(.9) translateY(20px)}
+@media(max-width:600px){.dmx.v4 .qs3{height:auto;display:grid;gap:8px}.dmx.v4 .qq{position:relative;top:auto!important;transform:none!important;opacity:1!important}.dmx.v4 .qq.q1{opacity:.9!important}.dmx.v4 .qq.q2{opacity:.8!important}}
+@keyframes qhl{50%{box-shadow:0 0 0 6px rgba(232,194,124,.15)}}
+/* Hero questions: three separate cards, one above the other, never overlapping.
+   On hover the stack spreads apart and every card comes fully forward. */
+.dmx.v4 .vB .qs3{position:relative;height:auto;display:flex;flex-direction:column;gap:0}
+.dmx.v4 .vB .qq{position:relative;top:auto!important;left:auto;right:auto;z-index:auto;
+ transition:transform .45s var(--ease),opacity .35s ease,margin .45s var(--ease),box-shadow .35s ease}
+.dmx.v4 .vB .qq+.qq{margin-top:8px}
+.dmx.v4 .vB .qq.q0{transform:none!important;opacity:1!important}
+.dmx.v4 .vB .qq.q1{transform:scale(.97)!important;opacity:.88!important}
+.dmx.v4 .vB .qq.q2{transform:scale(.94)!important;opacity:.74!important}
+.dmx.v4 .vB:hover .qq+.qq{margin-top:14px}
+.dmx.v4 .vB:hover .qq.q0{transform:translateX(-8px)!important}
+.dmx.v4 .vB:hover .qq.q1{transform:none!important;opacity:1!important}
+.dmx.v4 .vB:hover .qq.q2{transform:translateX(8px)!important;opacity:1!important}
+.dmx.v4 .vB .qq:hover{box-shadow:0 30px 50px -22px rgba(12,14,30,.75)}
+.dmx.v4 .vB>.qb-b{margin-top:14px}
+@media (hover:none){.dmx.v4 .vB .qq.q1,.dmx.v4 .vB .qq.q2{transform:none!important;opacity:1!important}}
+</style>{% endblock %}
+{% block main %}
+<div class="qbp v3 v4 dm dmx">
+{% if not current_user.email_verified_at %}<p class="notice small dmnote">Check your inbox to confirm your email. You can keep practising in the meantime.</p>{% endif %}
+{% for d in generating %}<a class="item dmnote" href="{{ url_for('portal.session_view', attempt_id=d.latest.id) }}" style="text-decoration:none;color:inherit"><div class="row"><span class="spinner"></span><b>Preparing your questions: {{ d.title }}</b></div><span class="mute small">Open</span></a>{% endfor %}
+ <section class="qhero glow dmhero">
+  <div class="hl"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.3 1.8 1.2 2.8 2.3 3.1C11 9 11.5 5.6 12 3z"/></svg><span id="greet" data-name="{{ current_user.first_name }}">Hello, {{ current_user.first_name }}</span></span>
+   <h1 class="hook">Get grilled before the real thing.</h1>
+   <p class="src">Upload your CV or your work and answer the questions an interviewer would ask about it, out loud. Then see exactly what to tighten before the real thing.</p>
+   <div class="hcta"><a class="qb-b solid big" href="{{ url_for('portal.defend_new') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Start a defence</a><a class="qb-b big glass" href="{{ url_for('portal.defences') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My defences</a></div></div>
+  <div class="dmright">
+   <div class="vis vB"><div class="qs3">
+   {% if hero_qs %}{% for label, text in hero_qs %}<div class="qq q{{ loop.index0 }}"><span class="lav">VP</span><div><p class="k">{{ label }}</p><p class="qt">{{ text|truncate(74 if loop.first else 64) }}</p></div></div>{% endfor %}
+   {% else %}
+    <div class="qq q0"><span class="lav">VP</span><div><p class="k">Example · from a CV</p><p class="qt">Which assumption in your sell-side DCF moved the value most?</p></div></div>
+    <div class="qq q1"><span class="lav">VP</span><div><p class="k">Example · from a stock pitch</p><p class="qt">What would have to be true for your target price to be wrong?</p></div></div>
+    <div class="qq q2"><span class="lav">VP</span><div><p class="k">Example · from a model</p><p class="qt">Why did you pick that exit multiple?</p></div></div>
+   {% endif %}</div>
+   {% if resume %}<a class="qb-b solid sm" href="{{ url_for('portal.session_view', attempt_id=resume.id) }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Answer one now</a>
+   {% else %}<a class="qb-b solid sm" href="{{ url_for('portal.defend_upload', work_type='cv') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>{{ 'Answer one now' if hero_qs else 'Get your own questions' }}</a>{% endif %}</div>
+   <form class="dmcount2 vcard" method="post" action="{{ url_for('portal.interview_date') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mini">{% set C = 276.46 %}{% set fill = 0 if days is none or days < 0 else (1 - [days, 60]|min / 60) %}<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="tr"></circle><circle cx="50" cy="50" r="44" class="ta" stroke-dasharray="{{ C }}" stroke-dashoffset="{{ '%.2f' % (C * (1 - fill)) }}"></circle></svg><b>{% if days is none %}–{% elif days < 0 %}✓{% else %}{{ days }}{% endif %}</b></div>
+    <div class="mtx"><p class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Next interview</p><span>{% if days is none %}Add your date{% elif days < 0 %}Date passed · add your next{% elif days == 0 %}Today. Good luck{% else %}{{ days }} day{{ 's' if days != 1 }} to go{% endif %}</span></div>
+    <div class="dmc-in"><input type="date" name="interview_date" value="{{ p.interview_date.isoformat() if p.interview_date else '' }}" aria-label="Interview date"><button class="qb-b solid sm">Save</button></div></form>
+  </div>
+ </section>
+
+ <section class="dmfeat">
+  <a class="mode gl dmbig" href="{{ url_for('portal.defend_upload', work_type='cv') }}"><span class="spot"></span>
+   <div class="viz vcv"><div class="cvdoc"><i class="h"></i><i></i><i class="hl"></i><i></i><i class="s"></i><i></i></div><div class="bub">“You wrote you built the DCF. Why that WACC?”</div></div>
+   <span class="tagx">Start here · about 20 min</span><h3>Defend your CV</h3><p>Every interview starts with your CV. Get eight questions on the lines you wrote, answer out loud, and see what to tighten.</p><span class="ml">Start CV defence <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  <a class="mode gl" href="{{ url_for('portal.defend_new') }}"><span class="spot"></span>
+   <div class="viz vflip"><div class="mc"><div class="mcf"><span>Q</span><p>Why that exit multiple?</p></div><div class="mcb"><span>A</span><p>It sits in line with the last five deals…</p></div></div></div>
+   <h3>Defend your work</h3><p>A stock pitch, a deal, a model or an internship project, saved as a PDF. About 20 to 25 minutes.</p><span class="ml">Upload your work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  {% if fix %}{% set fd, fs = fix %}
+  <div class="mode gl dmcase dmfix"><span class="spot"></span>
+   <div class="viz vcase"><div class="cbars"><i style="--h:52%"></i><i style="--h:64%"></i><i style="--h:78%"></i><i style="--h:90%"></i></div><span class="cq">Attempt {{ fd.attempts|length + 1 }}</span></div>
+   <span class="tagx">Fix next · {{ fd.title|truncate(34) }}</span><h3>Tighten one thing, then go again.</h3><p class="fx">{{ fs.priority_fix|truncate(170) }}</p>
+   <form method="post" action="{{ url_for('portal.try_again', defence_id=fd.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="qb-b solid" style="margin:14px 22px 0;justify-self:start;align-self:flex-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Try again</button></form></div>
+  {% else %}
+  <a class="mode gl dmcase" href="{{ url_for('portal.defences') }}"><span class="spot"></span>
+   <div class="viz vcase"><div class="cbars"><i style="--h:52%"></i><i style="--h:64%"></i><i style="--h:78%"></i><i style="--h:90%"></i></div><span class="cq">Fix next</span></div>
+   <span class="tagx">After each defence</span><h3>Feedback on every answer</h3><p>Private feedback on each answer, a line to try opening with, and the one thing to fix before you go again.</p><span class="ml">See my defences <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+  {% endif %}
+ </section>
+
+ <section class="dmstats">
+  <div class="st"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Defences</span><b>{{ stats.defences }}</b><span class="d">{{ stats.ready }} with feedback ready</span></div>
+  <div class="st"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Answers recorded</span><b>{{ stats.answered }}</b><span class="d">across {{ stats.attempts }} attempt{{ 's' if stats.attempts != 1 }}</span></div>
+  <div class="st"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>In progress</span><b>{{ stats.active }}</b><span class="d">{{ 'nothing waiting' if not stats.active else 'waiting on you or on feedback' }}</span></div>
+  <div class="st"><span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Interview</span><b>{% if days is none or days < 0 %}–{% else %}{{ days }}<small> day{{ 's' if days != 1 }}</small>{% endif %}</b><span class="d">{{ 'add your date above' if days is none or days < 0 else 'to go' }}</span></div>
+ </section>
+
+ <section class="dmrecent"><div class="sech"><h2>Recent defences</h2><a class="qb-b" href="{{ url_for('portal.defences') }}">See all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+ {% if recent %}<div class="dmlist">{% for d in recent %}{% set a = d.latest %}{% set s = d.latest_summary %}
+  <div class="dmrow"><span class="dmi">{% if d.work_type == 'cv' %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>{% endif %}</span>
+   <div class="dmt"><b>{{ d.title }}</b><span>{{ WORK_TYPE_BY_ID.get(d.work_type, {}).get('label', d.work_type) }} · {{ d.created_at|dmy }} · {{ d.attempts|length }} attempt{{ 's' if d.attempts|length != 1 }}</span>
+    {% if s and s.priority_fix %}<span class="fixn"><b>Fix next</b> · {{ s.priority_fix|truncate(120) }}</span>{% endif %}</div>
+   {% if a %}<span class="dmst{{ ' r' if a.status == 'feedback_ready' }}">{{ STATUS.get(a.status, a.status) }}</span>{% endif %}
+   <div class="row">
+    {% if a and a.status == 'feedback_ready' %}<a class="qb-b sm solid" href="{{ url_for('portal.feedback', attempt_id=a.id) }}">Feedback</a>
+    {% elif a and a.status == 'in_progress' %}<a class="qb-b sm solid" href="{{ url_for('portal.session_view', attempt_id=a.id) }}">Resume</a>
+    {% elif a %}<a class="qb-b sm" href="{{ url_for('portal.session_view', attempt_id=a.id) }}">Open</a>{% endif %}
+    <button class="qb-b sm" type="button" data-dialog="del-{{ d.id }}" aria-label="Delete {{ d.title }}">Delete</button></div>
+   <dialog id="del-{{ d.id }}"><form method="post" action="{{ url_for('portal.delete_defence', defence_id=d.id) }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('portal.dashboard') }}">
+    <h2>Delete this defence?</h2><p class="mute">The work and all recordings are removed. This cannot be undone.</p>
+    <div class="row"><button class="btn danger">Delete</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>
+  </div>{% endfor %}</div>
+ {% else %}<div class="dmempty"><p>No defences yet. Your CV is the best place to start.</p><a class="qb-b solid" href="{{ url_for('portal.defend_upload', work_type='cv') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>Defend your CV</a></div>{% endif %}
+ </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Greeting by the candidate's own local time, e.g. "Good evening, Hope"
+(function(){var g=document.getElementById('greet');if(!g)return;var h=new Date().getHours();
+ g.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+g.dataset.name;})();
+// Delete confirmations
+document.addEventListener('click',function(e){var o=e.target.closest('[data-dialog]');if(o){document.getElementById(o.dataset.dialog).showModal()}
+ var c=e.target.closest('[data-close]');if(c){c.closest('dialog').close()}});
+// Gentle tilt and spotlight on the three cards, as in the prototype
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover: hover)').matches){
+ document.querySelectorAll('.dmx .mode.gl').forEach(function(m){m.addEventListener('pointermove',function(e){var r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  m.style.setProperty('--rx',((.5-y)*5)+'deg');m.style.setProperty('--ry',((x-.5)*6)+'deg');m.style.setProperty('--mx',(x*100)+'%');m.style.setProperty('--my',(y*100)+'%')});
+  m.addEventListener('pointerleave',function(){m.style.setProperty('--rx','0deg');m.style.setProperty('--ry','0deg')})});}
+</script>
+{% endblock %}

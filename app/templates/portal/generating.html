@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ d.title }}{% endblock %}
+{% block main %}
+{% if a.status == 'generating_questions' %}
+<div class="card stack" style="max-width:560px"><div class="row"><span class="spinner"></span><h2>Reading your file and writing your questions</h2></div>
+<p class="mute">This usually takes 10 to 30 seconds. You can leave this page; we'll keep going and it'll be on your dashboard.</p></div>
+{% elif a.status == 'file_rejected' %}
+<div class="card stack" style="max-width:600px"><h2>We couldn't use this file</h2><p class="err" role="alert">{{ reject_msg }}</p>
+<div class="row"><a class="btn" href="{{ url_for('portal.defend_upload', work_type=d.work_type, **{'from': d.id}) }}">Upload a different file</a></div></div>
+{% else %}
+<div class="card stack" style="max-width:560px"><h2>Your questions aren't ready</h2><p class="mute">We couldn't write your questions just now. Try again in a minute. Your file is saved, so you don't need to upload it again.</p>
+<form method="post" action="{{ url_for('portal.retry_questions', attempt_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Try again</button></form></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if a.status == 'generating_questions' %}<script>
+(function poll(){setTimeout(()=>fetch('{{ url_for("portal.status", attempt_id=a.id) }}',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.status!=='generating_questions')location.reload();else poll()}).catch(poll),3000)})();
+</script>{% endif %}{% endblock %}

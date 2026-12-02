@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Help{% endblock %}
+{% block main %}<p class="eyebrow">Help</p><h1 style="margin-bottom:24px">How DefendMe works.</h1>
+<div class="list">
+{% for q,a,id in [
+ ('Can I redo an answer?','Yes. You can re-record any answer before moving to the next question.',''),
+ ('What happens if I lose connection during a defence?','Answers you have already recorded are saved. Reopen the defence from My defences and continue from where you stopped.',''),
+ ('When will my feedback be ready?','Usually within a few minutes of finishing your last answer. You will find it in My defences, and we will email you when it is ready.',''),
+ ('What do I need to record my answers?','A laptop or computer with a working camera and microphone, a quiet place, and permission for your browser to use them.',''),
+ ('My file was rejected. What can I do?','The message tells you why. Most often the file is too long or was saved as images. To upload only part of a long PDF, open it, choose Print, then Save as PDF, and pick the pages you want. If you designed it in Canva, download it as PDF Standard and leave Flatten PDF unticked. Files can be up to 30 pages and 25 MB.','pages'),
+ ('How do I delete a defence or my account?','Delete a single defence from My defences, or delete your account and everything in it from your Profile. Deletion cannot be undone.',''),
+ ('Something looks wrong.','Please tell us through the contact form, including the name of the defence.','')] %}
+<details class="qa" {% if id %}id="{{ id }}"{% endif %}><summary>{{ q }}</summary><p>{{ a }}{% if loop.last %} <a href="https://vantedgeorg.com/#contact">Contact form</a>{% endif %}</p></details>{% endfor %}
+</div>{% endblock %}
+{% block scripts %}<script>if(location.hash){const d=document.querySelector(location.hash);if(d&&d.tagName==='DETAILS')d.open=true}</script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ d.title }}{% endblock %}
+{% block main %}
+{% if a.status == 'failed' %}
+<div class="card stack" style="max-width:560px"><h2>Something went wrong preparing your feedback</h2><p class="mute">We're on it. Your answers are saved, and we'll email you when the feedback is ready.</p><a class="btn ghost" href="{{ url_for('portal.defences') }}" style="justify-self:start">Back to My defences</a></div>
+{% else %}
+<div class="card stack" style="max-width:560px"><div class="row"><span class="spinner"></span><h2>Preparing your feedback</h2></div>
+<p class="mute">Transcribing your answers and reading them against your file. This usually takes a few minutes. We'll email you when it's ready, so you can close this page.</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if a.status != 'failed' %}<script>
+(function poll(){setTimeout(()=>fetch('{{ url_for("portal.status", attempt_id=a.id) }}',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.status!=='processing')location.reload();else poll()}).catch(poll),5000)})();
+</script>{% endif %}{% endblock %}

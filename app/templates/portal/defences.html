@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "_macros.html" import defence_item, dialog_js with context %}{% block title %}My defences{% endblock %}
+{% block main %}<div class="head"><div><p class="eyebrow">My defences</p><h1>Every answer you've practised.</h1></div><a class="btn" href="{{ url_for('portal.defend_new') }}">New defence</a></div>
+{% if defences %}<div class="list">{% for d in defences %}{{ defence_item(d, url_for('portal.defences')) }}{% endfor %}</div>
+{% else %}<div class="card stack"><p>No defences yet.</p><a class="btn" href="{{ url_for('portal.defend_new') }}" style="justify-self:start">Start your first defence</a></div>{% endif %}
+<p class="mute small" style="margin-top:14px">Your defences are private. Only you can see them.</p>{% endblock %}
+{% block scripts %}{{ dialog_js() }}{% endblock %}

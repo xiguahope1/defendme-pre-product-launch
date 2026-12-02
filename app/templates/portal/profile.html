@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% from "_macros.html" import dialog_js %}{% block title %}Profile{% endblock %}
+{% block main %}
+{% set ini = ((p.full_name or '?').split()|map('first')|join)[:2]|upper %}
+{% if editing %}
+<p class="eyebrow">Profile</p><h1 style="margin-bottom:20px">Edit profile</h1>
+<form class="card form" method="post" enctype="multipart/form-data" style="max-width:640px" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="field"><label for="n">Full name</label><input id="n" name="full_name" value="{{ p.full_name or '' }}"></div>
+ <div class="field"><label for="u">University</label><input id="u" name="university" value="{{ p.university or '' }}"></div>
+ <div class="field"><label for="y">Year of study</label><select id="y" name="year_of_study"><option value="">Choose one</option>{% for y in years %}<option {% if p.year_of_study==y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+ <div class="field"><label for="li">LinkedIn profile (optional)</label><input id="li" name="linkedin_url" type="url" inputmode="url" value="{{ request.form.get('linkedin_url', p.linkedin_url or '') }}" placeholder="linkedin.com/in/your-name" autocomplete="url"></div>
+ <p class="lbl">Roles</p><div class="row">{% for r in roles %}<label class="chip"><input type="checkbox" name="roles" value="{{ r }}" {% if r in (p.roles or []) %}checked{% endif %}>{{ r }}</label>{% endfor %}</div>
+ <p class="lbl">Firm types</p><div class="row">{% for f in firms %}<label class="chip"><input type="checkbox" name="firm_types" value="{{ f }}" {% if f in (p.firm_types or []) %}checked{% endif %}>{{ f }}</label>{% endfor %}</div>
+ <div class="field"><label for="l">Location</label><select id="l" name="location">{% for l in locations %}<option {% if p.location==l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+ <div class="field"><label for="d">Next interview date</label><input id="d" type="date" name="interview_date" value="{{ p.interview_date.isoformat() if p.interview_date else '' }}"></div>
+ <div class="field"><label for="cv">Replace CV (PDF)</label><input id="cv" type="file" name="cv" accept="application/pdf,.pdf" style="padding:10px"></div>
+ {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+ <div class="row"><button class="btn">Save changes</button><a class="btn ghost" href="{{ url_for('portal.profile') }}">Cancel</a></div></form>
+{% else %}
+<div class="head"><div class="row" style="gap:18px"><div class="avatar">{{ ini }}</div><div><p class="eyebrow">Your profile</p><h1>{{ p.full_name or 'Your name' }}</h1></div></div><a class="btn ghost" href="{{ url_for('portal.profile', edit=1) }}">Edit profile</a></div>
+<div class="grid">
+ <div class="card"><dl class="kv"><dt>Email</dt><dd>{{ current_user.email }}</dd><dt>University</dt><dd>{{ p.university or 'Not set' }}</dd><dt>Year</dt><dd>{{ p.year_of_study or 'Not set' }}</dd>
+  <dt>LinkedIn</dt><dd>{% if p.linkedin_url %}<a href="{{ p.linkedin_url }}" target="_blank" rel="noopener noreferrer">{{ p.linkedin_url.split('://',1)[-1] }}</a>{% else %}Not set{% endif %}</dd>
+  <dt>Applying for</dt><dd>{{ (p.roles or [])|join(', ') or 'Not set' }}</dd><dt>Firm types</dt><dd>{{ (p.firm_types or [])|join(', ') or 'Not set' }}</dd><dt>Location</dt><dd>{{ p.location or 'Not set' }}</dd>
+  <dt>Next interview</dt><dd>{{ p.interview_date|dmy if p.interview_date else 'Not set' }}</dd>
+  <dt>CV</dt><dd>{% if cv_file %}<a href="{{ url_for('portal.view_cv') }}" target="_blank">{{ cv_file.original_name }}</a>{% else %}Not uploaded{% endif %}</dd></dl></div>
+ <div class="card stack"><h3>Your stats</h3><p><span class="count" style="font-size:40px">{{ current_user.defences|length }}</span> <span class="mute">defences saved</span></p><p><span class="count" style="font-size:40px">{{ attempts }}</span> <span class="mute">attempts recorded</span></p></div>
+</div>
+<h2 style="margin:32px 0 12px" id="danger">Privacy</h2>
+<div class="list">
+ <div class="item"><div><b>Your defences are private</b><p class="mute small">Only you can see them. Nothing is shared with any firm.</p></div></div>
+ <div class="item"><div><b>Your data</b><p class="mute small">Download everything, or delete your account and all recordings.</p></div>
+  <div class="row"><form method="post" action="{{ url_for('portal.export') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Download my data</button></form>
+   <button class="btn ghost" type="button" data-dialog="delacct">Delete account</button></div></div>
+</div>
+<form method="post" action="{{ url_for('auth.logout') }}" style="margin-top:20px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Log out</button></form>
+<dialog id="delacct"><form method="post" action="{{ url_for('portal.delete_account') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <h2>Delete your account?</h2><p class="mute">Your profile, work and all recordings are deleted. This cannot be undone.</p>
+ <div class="field"><label for="cf">Type DELETE to confirm</label><input id="cf" name="confirm" autocomplete="off"></div>
+ <div class="row"><button class="btn danger">Delete account</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}{{ dialog_js() }}{% endblock %}

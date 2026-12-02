@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% from "admin/_bars.html" import hbars, vbars, daily_chart %}{% block title %}Admin{% endblock %}
+{% macro tile(l, v, s='') %}<div class="card" style="display:grid;gap:4px"><span class="small mute">{{ l }}</span><span class="count" style="font-size:36px">{{ v }}</span>{% if s %}<span class="small mute">{{ s }}</span>{% endif %}</div>{% endmacro %}
+{% block main %}
+<div class="head"><div><p class="eyebrow">Admin · internal only</p><h1>Traction and data</h1></div>
+ <div class="row"><a class="chip" href="?range=7" aria-pressed="{{ 'true' if rng==7 else 'false' }}">7 days</a><a class="chip" href="?range=30" aria-pressed="{{ 'true' if rng==30 else 'false' }}">30 days</a>
+ <a class="btn ghost sm" href="{{ url_for('admin.export', kind='sessions') }}">Sessions CSV</a><a class="btn ghost sm" href="{{ url_for('admin.export', kind='students') }}">Students CSV</a><a class="btn ghost sm" href="{{ url_for('admin.export', kind='ratings') }}">Ratings CSV</a></div></div>
+
+<h2 style="margin-bottom:12px">Traction</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+ {{ tile('Total students', tiles.total, 'finished profile') }}
+ {{ tile('New this week', tiles.nwk, (tiles.wow|string + '% vs last week') if tiles.wow is not none else 'no students last week') }}
+ {{ tile('Active today', tiles.active_today, 'recorded 1+ answer') }}
+ {{ tile('Weekly active', tiles.weekly_active, 'recorded 1+ answer, last 7 days') }}
+ {{ tile('Defences completed', tiles.done, 'last ' ~ rng ~ ' days') }}
+ {{ tile('Completion rate', tiles.completion ~ '%', 'finished ÷ started') }}
+ {{ tile('Repeat rate', tiles.repeat ~ '%', '2+ completed defences') }}
+ {{ tile('Referral share', tiles.referral ~ '%', 'new via a friend') }}
+</div>
+<div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+ <div class="card"><h3 style="margin-bottom:10px">Daily students, last {{ rng }} days</h3>{{ daily_chart(daily) }}</div>
+ <div class="card"><h3 style="margin-bottom:10px">Completed defences per week</h3>{{ vbars(weeks, 'v') }}</div>
+</div>
+<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:12px">Weekly retention (share of each joining week who recorded an answer that week)</h3>
+<table><tr><th>Joined</th><th>Students</th>{% for k in range(5) %}<th>Week {{ k }}</th>{% endfor %}</tr>
+{% for name,n,row in cohorts %}<tr><td>{{ name }}</td><td>{{ n }}</td>{% for v in row %}<td style="text-align:center;{% if v is not none and n %}background:color-mix(in srgb,var(--graphite) {{ (v*0.85)|round|int }}%,transparent);color:{{ 'var(--cream)' if v > 45 else 'var(--ink)' }}{% endif %}">{{ (v ~ '%') if v is not none and n else '' }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+
+<h2 style="margin:32px 0 12px">Product</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))">
+ <div class="card"><h3 style="margin-bottom:12px">Funnel</h3>{% set f0 = funnel[0][1] or 1 %}
+  <div class="stack" style="gap:8px">{% for k,v in funnel %}<div class="bar" style="grid-template-columns:140px minmax(0,1fr) 80px"><span>{{ k }}</span><span class="tr" style="height:14px"><span style="width:{{ v/f0*100 }}%"></span></span><span class="v">{{ v }} {% if not loop.first %}<span class="mute">{{ ((v / (funnel[loop.index0-1][1] or 1))*100)|round|int }}%</span>{% endif %}</span></div>{% endfor %}</div></div>
+ <div class="card"><h3 style="margin-bottom:12px">Where students stop (by question)</h3>{{ hbars(drop_rows) }}<p class="small mute" style="margin-top:8px">Students who left at each question. Average answer {{ avg_answer }}s; {{ rerecords }} re-records.</p></div>
+ <div class="card"><h3 style="margin-bottom:12px">Work uploaded</h3>{{ hbars(types) }}</div>
+ <div class="card"><h3 style="margin-bottom:12px">Universities</h3>{{ hbars(unis) }}</div>
+ <div class="card"><h3 style="margin-bottom:12px">How students found us</h3>{{ hbars(sources) }}</div>
+ <div class="card"><h3 style="margin-bottom:12px">File rejections</h3>{{ hbars(rejects) }}</div>
+</div>
+
+<h2 style="margin:32px 0 12px">Student feedback</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+ {{ tile('Rated very useful', fb.very ~ '%', 'of rated defences') }}
+ {{ tile('Recommend score (NPS)', ('%+d'|format(fb.nps)) if fb.nps is not none else '–', '0 to 10 scale') }}
+ {{ tile('Questions rated realistic', fb.realistic ~ '%', 'yes ÷ all ratings') }}
+ {{ tile('Ratings collected', fb.count) }}
+</div>
+<div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+ <div class="card"><h3 style="margin-bottom:12px">Realistic question, by angle</h3>{{ hbars(angle_rows, '%') }}</div>
+ <div class="card"><h3 style="margin-bottom:12px">Latest comments</h3><div class="list">{% for r in comments %}<div style="border-bottom:1px solid var(--stone-300);padding-bottom:10px"><p>“{{ r.comment }}”</p><p class="small mute">{{ r.attempt.defence.user.profile.university if r.attempt and r.attempt.defence.user.profile else '' }} · {{ r.usefulness }} · recommend {{ r.nps if r.nps is not none else '–' }}/10</p></div>{% else %}<p class="small mute">No comments yet.</p>{% endfor %}</div></div>
+</div>
+
+<h2 style="margin:32px 0 12px">Operations and cost</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+ {{ tile('Time to feedback', (ops.ttf ~ ' min') if ops.ttf is not none else '–', 'average') }}
+ {{ tile('Failed attempts', ops.failed ~ '%', 'all time') }}
+ {{ tile('AI cost this month', '$%.2f'|format(ops.ai_cost), 'Claude, estimated') }}
+ {{ tile('Transcription this month', '$%.2f'|format(ops.tr_cost), 'estimated') }}
+ {{ tile('Cost per defence', ('$%.2f'|format(ops.per)) if ops.per is not none else '–', 'completed this month') }}
+</div>
+
+<h2 style="margin:32px 0 12px">Sessions</h2>
+<div class="card scroll"><table><tr><th>Started</th><th>Student</th><th>University</th><th>Work</th><th>Attempt</th><th>Status</th><th>Rating</th><th></th></tr>
+{% for a in sessions %}{% set u = a.defence.user %}<tr><td>{{ a.created_at|dmy }}</td><td>{{ u.profile.full_name if u.profile else u.email }}</td><td>{{ u.profile.university if u.profile else '' }}</td>
+<td>{{ WORK_TYPE_BY_ID.get(a.defence.work_type, {}).get('label', a.defence.work_type) }}</td><td>{{ a.number }}</td><td>{{ STATUS.get(a.status, a.status) }}</td><td>{{ a.rating.usefulness if a.rating else '–' }}</td>
+<td><a class="btn ghost sm" href="{{ url_for('admin.session_detail', attempt_id=a.id) }}">Open</a></td></tr>{% else %}<tr><td colspan="8" class="mute">No sessions yet.</td></tr>{% endfor %}</table></div>
+
+<h2 style="margin:32px 0 12px" id="students">Students</h2>
+<form class="row" style="margin-bottom:12px"><input class="inp" style="max-width:320px" name="q" value="{{ q }}" placeholder="Search name, email or university" aria-label="Search students"><input type="hidden" name="range" value="{{ rng }}"><button class="btn ghost">Search</button></form>
+<div class="card scroll"><table><tr><th>Name</th><th>Email</th><th>LinkedIn</th><th>University</th><th>Year</th><th>Joined</th><th>Defences</th><th>Last active</th><th></th></tr>
+{% for u in students %}<tr><td>{{ u.profile.full_name }}</td><td><a href="mailto:{{ u.email }}">{{ u.email }}</a></td>
+<td>{% if u.profile.linkedin_url %}<a href="{{ u.profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" style="white-space:nowrap">Profile ↗</a>{% else %}<span class="mute">–</span>{% endif %}</td><td>{{ u.profile.university }}</td><td>{{ u.profile.year_of_study or '' }}</td><td>{{ u.created_at|dmy }}</td><td>{{ u.defences|length }}</td><td>{{ u.last_active_at|dmy }}</td>
+<td><button class="btn ghost sm" type="button" data-dialog="du-{{ u.id }}">Delete</button>
+<dialog id="du-{{ u.id }}"><form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2>Delete {{ u.profile.full_name or u.email }}?</h2><p class="mute">Removes the account, files, recordings, transcripts and feedback. Cannot be undone.</p>
+<div class="field"><label>Type {{ u.email }} to confirm</label><input name="confirm" autocomplete="off"></div>
+<div class="row"><button class="btn danger">Delete student</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog></td></tr>
+{% else %}<tr><td colspan="9" class="mute">No students match.</td></tr>{% endfor %}</table></div>
+<p class="small mute" style="margin-top:14px">Investor exports should use the aggregate tiles above, never individual sessions.</p>
+{% endblock %}
+{% block scripts %}<script>document.addEventListener('click',e=>{const o=e.target.closest('[data-dialog]');if(o)document.getElementById(o.dataset.dialog).showModal();const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});</script>{% endblock %}

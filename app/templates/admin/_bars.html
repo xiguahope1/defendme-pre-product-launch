@@ -1,0 +1,17 @@
+{% macro hbars(rows, unit='') %}{% set mx = (rows|map(attribute=1)|max) if rows else 0 %}
+<div class="stack" style="gap:8px">{% for k,v in rows %}<div class="bar"><span>{{ k }}</span><span class="tr"><span style="width:{{ (v / mx * 100) if mx else 0 }}%"></span></span><span class="v">{{ v }}{{ unit }}</span></div>{% else %}<p class="small mute">No data yet.</p>{% endfor %}</div>
+{% endmacro %}
+{% macro vbars(rows, key, h=160) %}{% set mx = ([1] + rows|map(attribute=key)|list)|max %}{% set w = 640 %}{% set bw = w / (rows|length or 1) %}
+<svg viewBox="0 0 {{ w }} {{ h + 24 }}" style="width:100%;height:auto" role="img">{% for r in rows %}{% set bh = r[key] / mx * h %}
+<rect x="{{ loop.index0*bw + bw*0.15 }}" y="{{ h - bh }}" width="{{ bw*0.7 }}" height="{{ bh }}" rx="3" style="fill:var(--graphite)"><title>{{ r.d }}: {{ r[key] }}</title></rect>
+{% if rows|length <= 10 or loop.index0 % 5 == 0 %}<text x="{{ loop.index0*bw + bw/2 }}" y="{{ h + 16 }}" font-size="11" text-anchor="middle" style="fill:var(--stone-750)">{{ r.d }}</text>{% endif %}
+{% if rows|length <= 10 %}<text x="{{ loop.index0*bw + bw/2 }}" y="{{ h - bh - 6 }}" font-size="11" text-anchor="middle" style="fill:var(--ink)">{{ r[key] }}</text>{% endif %}{% endfor %}</svg>
+{% endmacro %}
+{% macro daily_chart(rows, h=160) %}{% set mx = ([1] + rows|map(attribute='act')|list + rows|map(attribute='new')|list)|max * 1.15 %}{% set w = 640 %}{% set bw = w / (rows|length or 1) %}
+<svg viewBox="0 0 {{ w }} {{ h + 24 }}" style="width:100%;height:auto" role="img" aria-label="Daily new and active students">
+{% for r in rows %}{% set bh = r.new / mx * h %}<rect x="{{ loop.index0*bw + bw*0.2 }}" y="{{ h - bh }}" width="{{ bw*0.6 }}" height="{{ bh }}" style="fill:var(--stone-400)"><title>{{ r.d }}: {{ r.new }} new</title></rect>
+{% if loop.index0 % 5 == 0 %}<text x="{{ loop.index0*bw + bw/2 }}" y="{{ h + 16 }}" font-size="11" text-anchor="middle" style="fill:var(--stone-750)">{{ r.d }}</text>{% endif %}{% endfor %}
+<polyline fill="none" style="stroke:var(--ink)" stroke-width="2" points="{% for r in rows %}{{ loop.index0*bw + bw/2 }},{{ h - r.act / mx * h }} {% endfor %}"/>
+{% for r in rows %}<circle cx="{{ loop.index0*bw + bw/2 }}" cy="{{ h - r.act / mx * h }}" r="2.5" style="fill:var(--ink)"><title>{{ r.d }}: {{ r.act }} active</title></circle>{% endfor %}</svg>
+<div class="row small mute" style="gap:16px"><span><i style="display:inline-block;width:10px;height:10px;background:var(--stone-400);margin-right:6px"></i>New students</span><span><i style="display:inline-block;width:14px;height:2px;background:var(--ink);margin-right:6px;vertical-align:middle"></i>Active students (recorded an answer)</span></div>
+{% endmacro %}

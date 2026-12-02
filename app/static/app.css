@@ -1,0 +1,137 @@
+/* DefendMe: Vantedge design system (PRD section 13). Light and dark themes.
+   The theme is set as data-theme on <html> by the script in base.html (saved choice, else the device setting).
+   In dark mode --graphite (strong fills) turns light and --cream (text on those fills) turns dark,
+   so every button, chip and pill flips without extra rules. */
+:root{color-scheme:light;
+ --stone-50:#F5F3EE;--paper:#FBFAF6;--ink:#0C0E1E;--stone-750:#5E5A52;--graphite:#1B1916;--cream:#ECE9E0;
+ --stone-300:#E3DFD6;--stone-400:#CFCAC0;--error:#B3261E;--success:#2F6B3F;--slate-mute:#A29C90;--slate-line:#4A463F;
+ --field:#fff;--glass:rgba(251,250,246,.7);--glass-edge:rgba(255,255,255,.8);--shadow:rgba(27,25,22,.16)}
+:root[data-theme=dark]{color-scheme:dark;
+ --stone-50:#121110;--paper:#1C1B19;--ink:#ECE9E0;--stone-750:#A8A296;--graphite:#ECE9E0;--cream:#141311;
+ --stone-300:#2E2C28;--stone-400:#4A463F;--error:#F2766C;--success:#7FC28E;
+ --field:#24221F;--glass:rgba(28,27,25,.72);--glass-edge:rgba(255,255,255,.06);--shadow:rgba(0,0,0,.5)}
+/* The recording panel stays dark in both themes, so give it back the original light-theme pair */
+:root[data-theme=dark] .slate{--graphite:#262420;--cream:#ECE9E0;box-shadow:inset 0 0 0 1px #34312C}
+:root[data-theme=dark] .btn.rec,:root[data-theme=dark] .btn.danger{background:#B3261E;border-color:#B3261E}
+.theme-toggle{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+ background:var(--glass);border:1px solid var(--glass-edge);color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.theme-toggle:hover{background:var(--stone-300)}.theme-toggle svg{width:18px;height:18px}
+.theme-toggle .sun,:root[data-theme=dark] .theme-toggle .moon{display:none}:root[data-theme=dark] .theme-toggle .sun{display:block}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stone-50);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:clamp(32px,4.4vw,52px);font-weight:700}h2{font-size:26px;font-weight:700}h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}a{color:var(--ink)}.mute{color:var(--stone-750)}.small{font-size:13px}
+.rail{position:sticky;top:0;z-index:5;padding:18px max(5vw,16px) 0;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--graphite)}.brand img{width:22px;height:22px;display:block}
+.brand b{font:400 19px/22px "Times New Roman",Times,Tinos,serif;letter-spacing:.11em;text-transform:uppercase;color:var(--graphite)}
+.nav{display:flex;gap:2px;overflow-x:auto;margin-left:auto;padding:6px;border-radius:999px;background:var(--glass);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-edge);
+ box-shadow:0 1px 2px rgba(27,25,22,.04),0 10px 30px -12px rgba(27,25,22,.14)}
+.nav a,.nav button{flex:none;display:flex;align-items:center;padding:9px 16px;border-radius:999px;font:400 14.5px Geist,sans-serif;
+ color:var(--ink);text-decoration:none;min-height:40px;background:none;border:0;cursor:pointer}
+.nav a:hover,.nav button:hover{background:var(--stone-300)}.nav a[aria-current=page],.nav .pill{background:var(--graphite);color:var(--cream)}
+.nav form{display:flex}
+main{padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1160px;width:100%;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:24px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stone-750);margin-bottom:10px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--paper);border:1px solid var(--paper);border-radius:20px;padding:24px;box-shadow:0 18px 40px -18px var(--shadow)}
+a.card{text-decoration:none;color:inherit;display:grid;gap:6px;align-content:start}a.card:hover{border-color:var(--stone-400)}
+.stack{display:grid;gap:12px;align-content:start}
+.btn{text-decoration:none;font:400 16px/1 Geist,sans-serif;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid var(--graphite);
+ background:var(--graphite);color:var(--cream);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:not(.ghost):not(.rec):not(.light)::after{content:'';width:14px;height:14px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--stone-400);padding:0 20px;min-height:44px;font-size:15px}.btn.ghost:hover{border-color:var(--graphite)}
+.btn.rec,.btn.danger{background:var(--error);border-color:var(--error);color:#fff}
+.btn.light{background:var(--cream);color:var(--graphite);border-color:var(--cream)}
+.btn.onslate{color:var(--cream);border-color:#5E5A52}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.slate :focus-visible{outline-color:var(--cream)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{font:500 14px Geist,sans-serif;border:1px solid var(--stone-300);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true],.chip:has(input:checked){background:var(--graphite);color:var(--cream);border-color:var(--graphite)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.form{display:grid;gap:14px;max-width:460px}.field{display:grid;gap:6px}.field label,.lbl{font-size:14px;color:var(--stone-750)}
+.field input,.field select,.field textarea,input.inp{font:16px Geist,sans-serif;min-height:46px;padding:0 14px;border:1px solid var(--stone-400);border-radius:12px;background:var(--field);color:var(--ink);width:100%}
+.field textarea{padding:12px 14px;min-height:96px}
+.check{display:flex;gap:10px;align-items:flex-start}.check input{margin-top:5px;width:18px;height:18px;flex:none}
+.err{color:var(--error);font-size:14px}
+.notice{padding:14px 16px;border-radius:12px;background:var(--stone-300)}
+.slate{background:var(--graphite);color:var(--cream);border-radius:24px;padding:clamp(20px,3vw,34px)}
+.slate .q{font:500 clamp(22px,2.6vw,30px)/1.25 "Schibsted Grotesk",sans-serif;margin:10px 0 18px;text-wrap:balance}
+.slate .lab{color:var(--slate-mute);font-size:14px}
+.prog{display:flex;gap:6px;margin-top:6px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--slate-line)}.prog i.on{background:var(--cream)}
+.prog.light i{background:var(--stone-300)}.prog.light i.on{background:var(--graphite)}
+.cam{width:100%;max-width:360px;aspect-ratio:4/3;border-radius:14px;background:#000;object-fit:cover;transform:scaleX(-1)}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 20px;border-radius:20px;background:var(--paper);box-shadow:0 18px 40px -22px var(--shadow)}
+.fb{display:grid;gap:8px;padding:22px;border-radius:20px;background:var(--paper);box-shadow:0 18px 40px -22px var(--shadow)}
+.ok{color:var(--success)}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--stone-300);color:var(--ink);white-space:nowrap}
+.count{font:400 clamp(40px,5vw,56px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--stone-300);vertical-align:top}th{font-weight:500;color:var(--stone-750)}
+.scroll{overflow-x:auto}
+details.qa{background:var(--paper);border-radius:16px;padding:18px 22px}
+details.qa summary{cursor:pointer;font:600 17px "Schibsted Grotesk",sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";font-weight:400}details.qa[open] summary::after{content:"\2212"}details.qa p{margin-top:10px;color:var(--stone-750)}
+.drop{border:1.5px dashed var(--stone-400);border-radius:12px;padding:22px;display:grid;gap:10px;justify-items:start}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(16px,3vw,40px) 0 clamp(32px,5vw,64px)}
+.hero h1{font-size:clamp(40px,5.6vw,64px)}.lede{font-size:20px;line-height:1.55;color:var(--stone-750);margin:18px 0 28px;max-width:34em}
+.sec{padding:clamp(32px,5vw,64px) 0;border-top:1px solid var(--stone-300)}.sec>h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:28px}
+.steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:st;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:st}.steps li::before{content:counter(st);font:400 40px/1 "Schibsted Grotesk",sans-serif;display:block;margin-bottom:14px}
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;padding:28px 0 8px;border-top:1px solid var(--stone-300);color:var(--stone-750);font-size:14px;margin-top:24px}.foot a{color:var(--stone-750)}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--graphite);color:var(--cream);display:grid;place-items:center;font:500 22px "Schibsted Grotesk",sans-serif;flex:none}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:15px;margin:0}.kv dt{color:var(--stone-750)}.kv dd{margin:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--graphite);color:var(--cream);padding:12px 18px;border-radius:10px;font-weight:500;z-index:20;animation:toast 3.2s forwards}
+@keyframes toast{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--stone-300);border-top-color:var(--graphite);animation:spin 1s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+dialog{border:0;border-radius:16px;padding:24px;max-width:520px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(15,13,11,.55)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 2fr 56px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{background:var(--stone-300);border-radius:6px;height:10px;overflow:hidden}.bar .tr span{display:block;height:100%;background:var(--graphite)}
+.bar .v{text-align:right}
+.hidden{display:none!important}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.rail{gap:10px;padding:10px 12px 0;background:var(--stone-50)}.nav{order:3;width:100%;margin-left:0}}
+.summary .verdict{font:500 19px/1.45 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.01em;max-width:62ch}
+.example{padding:10px 14px;border-left:3px solid var(--stone-400);background:var(--stone-50);border-radius:0 10px 10px 0}
+
+/* Login and sign-up: the card sits centred with room above, like the prototype */
+.auth-wrap{display:grid;justify-items:center;padding:clamp(28px,7vw,88px) 0 clamp(28px,6vw,72px)}
+.auth-wrap .card{width:min(440px,100%);padding:32px}
+
+/* ---------- Hover and press, the same feel as the menu on vantedgeorg.com ----------
+   Menu links and the theme button light up with a soft glass highlight; every button, chip and
+   clickable card lifts a little on hover, its arrow slides forward, and it presses in on click. */
+.nav a,.nav button{transition:background .2s ease,color .2s ease,transform .15s ease}
+.nav a:hover,.nav button:hover{background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .nav a:hover,:root[data-theme=dark] .nav button:hover{background:rgba(255,255,255,.08)}
+.nav a[aria-current=page]:hover,.nav .pill:hover{background:var(--graphite);opacity:.88}
+.nav a:active,.nav button:active{transform:scale(.96)}
+.theme-toggle{transition:background .2s ease,transform .15s ease,box-shadow .2s ease}
+.theme-toggle:hover{background:rgba(255,255,255,.55);box-shadow:0 8px 20px -12px var(--shadow)}
+:root[data-theme=dark] .theme-toggle:hover{background:rgba(255,255,255,.08)}
+.theme-toggle:active{transform:scale(.92)}
+.theme-toggle svg{transition:transform .4s cubic-bezier(.2,.7,.2,1)}.theme-toggle:hover svg{transform:rotate(-20deg)}
+.btn,.chip,.dmx .qb-b{transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .2s ease,transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .2s ease}
+.btn:not([disabled]):hover,.dmx .qb-b:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 10px 22px -14px var(--shadow)}
+.btn:not(.ghost):not(.light):not([disabled]):hover{opacity:.9}
+.btn.ghost:hover{background:rgba(255,255,255,.45)}:root[data-theme=dark] .btn.ghost:hover{background:rgba(255,255,255,.06)}
+.chip:hover{border-color:var(--graphite);transform:translateY(-1px)}
+.btn:not([disabled]):active,.chip:active,.dmx .qb-b:not(:disabled):active{transform:translateY(0) scale(.97);box-shadow:none}
+.btn::after,.dmx .qb-b svg:last-child:not(:first-child),.dmx .mode .ml svg{transition:transform .2s ease}
+.btn:not([disabled]):hover::after{transform:translateX(3px)}
+a.card,.item{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .2s ease}
+a.card:hover,.item:hover{transform:translateY(-2px);box-shadow:0 22px 44px -22px var(--shadow)}
+a.card:active{transform:translateY(0) scale(.99)}
+a:not(.btn):not(.card):not(.pill):not(.qb-b):not(.brand):not(.mode){text-underline-offset:3px;transition:color .2s ease,text-decoration-color .2s ease}
+.btn:focus-visible,.chip:focus-visible,.nav a:focus-visible,.theme-toggle:focus-visible,.dmx .qb-b:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.nav a,.nav button,.theme-toggle,.theme-toggle svg,a.card,.item,.dmx .qb-b{transition:none!important;transform:none!important}}
