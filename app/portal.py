@@ -9,7 +9,7 @@ from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, rend
 from flask_login import current_user, login_required, logout_user
 
 from . import emails, storage
-from .config import FIRM_TYPES, LOCATIONS, ROLES, SOURCES, WORK_TYPE_BY_ID, WORK_TYPES, YEARS
+from .config import CASES, FIRM_TYPES, LOCATIONS, ROLES, SOURCES, WORK_TYPE_BY_ID, WORK_TYPES, YEARS
 from .models import (FAILED, FILE_REJECTED, GEN_FAILED, GENERATING, IN_PROGRESS, PROCESSING, READY, Acquisition, Answer,
                      Attempt, Defence, File, Question, QuestionRating, Rating, User, db, log_event, now, uid)
 from .pdfcheck import MESSAGES, check_and_extract
@@ -201,6 +201,14 @@ def defend_upload(work_type):
         prev = db.session.get(Defence, request.args["from"])
         if prev and prev.user_id != current_user.id:
             prev = None
+    case = None
+    if work_type == "case":  # starter case from the Case library: ?case=<index>, or the case of the defence being redone
+        i = request.values.get("case", type=int)
+        if i is None and prev:
+            i = next((k for k, c in enumerate(CASES) if c["title"] == prev.title), None)
+        if i is None or not 0 <= i < len(CASES):
+            return redirect(url_for("portal.cases"))
+        case = dict(CASES[i], i=i)
     form = {"other_description": prev.other_description if prev else "",
             "team": bool(prev and prev.team_sections), "team_sections": (prev.team_sections if prev else "") or "",
             "consent": bool(prev)}
@@ -237,13 +245,13 @@ def defend_upload(work_type):
                     db.session.commit()
                     pages_link = res.reason == "pages"
                     return render_template("portal/defend_upload.html", wt=wt, form=form, error=error,
-                                           pages_link=pages_link, cv_file=cv_file), 400
+                                           pages_link=pages_link, cv_file=cv_file, case=case), 400
                 key = f"{current_user.id}/work/{uid()}.pdf"
                 try:
                     storage.put(key, data, "application/pdf")
                 except Exception as e:
                     current_app.logger.error("upload to storage failed: %s", e)
-                    return render_template("portal/defend_upload.html", wt=wt, form=form, cv_file=cv_file,
+                    return render_template("portal/defend_upload.html", wt=wt, form=form, cv_file=cv_file, case=case,
                                            error="Upload failed. Check your connection and try again."), 502
                 f = File(user_id=current_user.id, storage_key=key, original_name=upload.filename[:255],
                          sha256=res.sha256, size_bytes=len(data), pages=res.pages, word_count=res.words,
@@ -253,8 +261,11 @@ def defend_upload(work_type):
             if res_ok:
                 title = "My CV" if work_type == "cv" else os.path.splitext(f.original_name or "My work")[0] \
                     .replace("_", " ").replace("-", " ").strip()[:200] or wt["label"]
+                if case:
+                    title = case["title"]
+                    form["other_description"] = f"Starter case: {case['title']}"  # tells the interviewer which case
                 d = Defence(user_id=current_user.id, file_id=f.id, work_type=work_type,
-                            other_description=form["other_description"] if work_type == "other" else None,
+                            other_description=form["other_description"] if work_type in ("other", "case") else None,
                             team_sections=form["team_sections"] if form["team"] else None,
                             title=title, consent_at=now())
                 db.session.add(d)
@@ -268,7 +279,27 @@ def defend_upload(work_type):
                 db.session.commit()
                 return redirect(url_for("portal.session_view", attempt_id=a.id))
     return render_template("portal/defend_upload.html", wt=wt, form=form, error=error, cv_file=cv_file,
-                           pages_link=False)
+                           pages_link=False, case=case)
+
+
+# ---------------------------------------------------------------- question bank, case library, resources
+@bp.route("/questions")
+def questions():
+    """Question bank from the DefendMe prototype. Runs in the browser (static/qbank.js); open without an
+    account, as in the prototype, so the DefendMe page can link to it."""
+    return render_template("portal/questions.html")
+
+
+@bp.route("/cases")
+@portal_required
+def cases():
+    return render_template("portal/cases.html", cases=CASES)
+
+
+@bp.route("/resources")
+@portal_required
+def resources():
+    return render_template("portal/resources.html")
 
 
 # ---------------------------------------------------------------- session

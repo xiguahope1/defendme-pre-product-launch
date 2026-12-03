@@ -89,8 +89,21 @@ WORK_TYPES = [
      "persona": "a first-round interviewer"},
     {"id": "other", "label": "Other finance work", "desc": "Anything else, with a one-line description",
      "persona": "a general finance interviewer"},
+    {"id": "case", "label": "Starter case", "desc": "No work yet? Pick a ready-made case",
+     "persona": "an investment banking VP who set the case"},
 ]
 WORK_TYPE_BY_ID = {w["id"]: w for w in WORK_TYPES}
+
+# Case library (from the DefendMe prototype). Sample cases: real ones will be written with practitioners.
+# A student works the case, uploads their answer as a PDF and defends it ("Starter case" work type above).
+CASES = [
+    {"title": "Value a UK supermarket chain", "track": "DCF", "minutes": 30, "level": "Analyst"},
+    {"title": "LBO paper test: a software business", "track": "LBO", "minutes": 20, "level": "Analyst"},
+    {"title": "Is this acquisition accretive?", "track": "M&A", "minutes": 25, "level": "Analyst"},
+    {"title": "Pitch a stock in 10 minutes", "track": "Equity research", "minutes": 15, "level": "Intern"},
+    {"title": "Should a retailer sell its property?", "track": "M&A", "minutes": 25, "level": "Intern"},
+    {"title": "Price a growth-stage SaaS round", "track": "DCF", "minutes": 30, "level": "Analyst"},
+]
 
 ROLES = ["IB / M&A", "Private equity", "Venture capital", "Equity research", "Corporate finance", "Asset management"]
 FIRM_TYPES = ["Bulge bracket", "Elite boutique", "Mid-market", "Big 4 deals", "Buy side"]
