@@ -32,6 +32,17 @@ p{margin:0}a{color:var(--ink)}.mute{color:var(--stone-750)}.small{font-size:13px
  color:var(--ink);text-decoration:none;min-height:40px;background:none;border:0;cursor:pointer}
 .nav a:hover,.nav button:hover{background:var(--stone-300)}.nav a[aria-current=page],.nav .pill{background:var(--graphite);color:var(--cream)}
 .nav form{display:flex}
+/* "DefendMe" group in the menu (Question bank + Defend your work), from the prototype.
+   The longer menu scrolls sideways on narrow screens; hide the scrollbar itself. */
+.nav{scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+/* Above phone width, keep the menu on the logo's line: it shrinks and scrolls instead of pushing the theme button
+   onto a new line. It still grows only as wide as its links. */
+@media(min-width:821px){.rail .nav{flex:1 1 0;max-width:max-content}}
+.nav .ngrp{display:flex;align-items:center;gap:2px;flex:none;padding:3px 3px 3px 12px;margin:0 4px;border-radius:999px;background:rgba(27,25,22,.05);border:1px solid rgba(27,25,22,.06)}
+.nav .ngrp em{font:600 12px Geist,sans-serif;font-style:normal;letter-spacing:.01em;color:var(--stone-750);margin-right:4px;white-space:nowrap}
+.nav .ngrp a{min-height:34px;padding:7px 13px}.nav .ngrp.on{background:rgba(27,25,22,.08)}
+:root[data-theme=dark] .nav .ngrp{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+:root[data-theme=dark] .nav .ngrp.on{background:rgba(255,255,255,.09)}
 main{padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1160px;width:100%;margin:0 auto}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:24px}
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--stone-750);margin-bottom:10px}
