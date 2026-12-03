@@ -1,5 +1,10 @@
-{% extends "base.html" %}{% block title %}Feedback: {{ d.title }}{% endblock %}
+{% extends "base.html" %}{% from "_dm.html" import steps %}{% block title %}Feedback: {{ d.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">{% endblock %}
 {% block main %}
+{# Prototype layout (#defend, step "Feedback"): step bar and glass cards; content unchanged #}
+<div class="qbp v3 v4 dm">
+{{ steps(4) }}
+<div class="dmfb">
 <div class="head"><div><p class="eyebrow">Only you can see this{% if a.number > 1 %} · attempt {{ a.number }}{% endif %}</p><h1>Your defence: {{ d.title }}</h1></div>
  <div class="row">
   <form method="post" action="{{ url_for('portal.try_again', defence_id=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Try again</button></form>
@@ -56,8 +61,10 @@
 </form>{% endif %}
 </div>
 <p class="mute small" style="margin-top:12px">Feedback is written by AI and is private to you. It is not a score and is never shown to firms.</p>
+</div>
+</div>
 {% endblock %}
-{% block scripts %}<script>
+{% block scripts %}<script src="{{ url_for('static', filename='dm.js') }}"></script><script>
 document.querySelectorAll('form.qr').forEach(f=>f.addEventListener('click',e=>{const b=e.target.closest('button[name=realistic]');if(!b)return;e.preventDefault();
  const fd=new FormData(f);fd.set('realistic',b.value);
  fetch(f.action,{method:'POST',body:fd,headers:{'X-Requested-With':'fetch'},credentials:'same-origin'}).then(r=>{if(r.ok)f.querySelectorAll('button[name=realistic]').forEach(x=>x.setAttribute('aria-pressed',x===b))})}));

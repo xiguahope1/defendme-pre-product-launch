@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Question bank{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">
+<style>
+/* the Question bank's own pop-up and toast, from the prototype */
+.modal{position:fixed;inset:0;background:rgba(15,13,11,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}.sheet{background:var(--paper);color:var(--ink);border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:24px;display:grid;gap:14px}
+.qtoast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--graphite);color:var(--cream);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.qtoast.show{opacity:1}
+</style>{% endblock %}
+{% block rail_extra %}<div id="qbslot" class="qbslot"></div>{% endblock %}
+{% block main %}<div id="view"></div>
+<noscript><p>The question bank needs JavaScript turned on.</p></noscript>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="qtoast" id="qtoast" role="status"></div>{% endblock %}
+{% block scripts %}
+<script>window.DM_URLS={defend:{{ url_for('portal.defend_new')|tojson }},help:{{ url_for('portal.help')|tojson }},home:{{ url_for('portal.dashboard')|tojson }},
+ history:{{ url_for('portal.defences')|tojson }},cases:{{ url_for('portal.cases')|tojson }},resources:{{ url_for('portal.resources')|tojson }},signup:{{ url_for('auth.signup')|tojson }}};</script>
+<script src="{{ url_for('static', filename='dm.js') }}"></script>
+<script src="{{ url_for('static', filename='qbank.js') }}"></script>
+{% endblock %}

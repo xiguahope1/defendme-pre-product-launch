@@ -1,5 +1,10 @@
-{% extends "base.html" %}{% block title %}{{ d.title }}{% endblock %}
+{% extends "base.html" %}{% from "_dm.html" import steps %}{% block title %}{{ d.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">{% endblock %}
 {% block main %}
+{# Prototype layout (#defend, step "Defend"): step bar and the dark slate; recording code unchanged #}
+<div class="qbp v3 v4 dm">
+{{ steps(2) }}
+<div class="dmrec">
 <div class="head"><div><p class="eyebrow">New defence · step 3 of 3{% if a.number > 1 %} · attempt {{ a.number }}{% endif %}</p><h1>Defend it out loud.</h1></div>
  <button class="btn ghost" type="button" data-dialog="leave">Leave</button></div>
 
@@ -36,8 +41,10 @@
 <dialog id="leave"><form method="post" action="{{ url_for('portal.leave', attempt_id=a.id) }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
  <h2>Leave this defence?</h2><p class="mute">Answers you've recorded are saved. You can resume from My defences.</p>
  <div class="row"><button class="btn">Leave</button><button class="btn ghost" type="button" data-close>Keep going</button></div></form></dialog>
+</div>
+</div>
 {% endblock %}
-{% block scripts %}
+{% block scripts %}<script src="{{ url_for('static', filename='dm.js') }}"></script>
 <script>window.DM={qs:{{ qs|tojson }},start:{{ start }},uploadUrl:"{{ url_for('portal.upload_answer', question_id='QID') }}",csrf:"{{ csrf_token() }}"};</script>
 <script src="{{ url_for('static', filename='record.js') }}"></script>
 {% endblock %}

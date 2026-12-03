@@ -1,3 +1,23 @@
-{% extends "base.html" %}{% block title %}New defence{% endblock %}
-{% block main %}<div class="head"><div><p class="eyebrow">New defence · step 1 of 3</p><h1>What do you want to defend?</h1></div></div>
-<div class="grid">{% for t in types %}<a class="card" href="{{ url_for('portal.defend_upload', work_type=t.id) }}"><h3>{{ t.label }}</h3><p class="mute">{{ t.desc }}</p></a>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}{% from "_dm.html" import icon, steps %}{% block title %}New defence{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">{% endblock %}
+{% block main %}
+{# Layout from the DefendMe prototype (#defend, step "Choose") #}
+{% set DMI = {'cv':'doc','er':'doc','pitch':'target','deal':'layers','industry':'list','credit':'list','memo':'doc','model':'grid','project':'check','comp':'flame','other':'plus','case':'play'} %}
+{% set EX = {
+ 'cv': ['Walk me through your CV in under two minutes.', 'Your internship line says you built a valuation. What method did you use, and why that one?', 'You list a case competition. What was your recommendation, and what would you change now?'],
+ 'pitch': ['You value Tesco at 14x EBITDA. Sainsbury’s trades nearer 9x. Why should Tesco get a premium?'],
+ 'case': ['Your DCF gives an equity value of £1.2bn. Which assumption moves that number the most?']} %}
+{% set order = ['cv','pitch','deal','er','model','credit','memo','industry','project','comp','case','other'] %}
+{% set ids = order|select('in', types|map(attribute='id')|list)|list + types|map(attribute='id')|reject('in', order)|list %}
+<div class="qbp v3 v4 dm">
+{{ steps(0) }}
+<section class="qhero glow dmhd"><div class="hl"><span class="pill">{{ icon('mic') }}Defend your work</span><h1 class="hook">What do you want to defend?</h1><p class="src">Pick what you’ll upload. We read it and ask the questions an interviewer would ask about it, line by line.</p></div>
+ <div class="dmhow">{% for t, d2 in [('Upload','A PDF of your CV or your work.'),('Answer out loud','About two minutes per question.'),('Get feedback','What landed, what to fix, what to rehearse.')] %}<div class="hw"><span>{{ loop.index }}</span><div><b>{{ t }}</b><p>{{ d2 }}</p></div></div>{% endfor %}</div></section>
+<div class="dmtypes">{% for id in ids %}{% set t = WORK_TYPE_BY_ID[id] %}
+ <a class="dmtype{{ ' feat' if id == 'cv' }}{{ ' wide' if id == 'other' }}" href="{{ url_for('portal.cases') if id == 'case' else url_for('portal.defend_upload', work_type=id) }}"><span class="spot"></span><span class="ti">{{ icon(DMI.get(id, 'doc')) }}</span>{% if id == 'cv' %}<span class="rec">Most popular</span>{% endif %}
+  <h3>{{ t.label }}</h3><p>{{ t.desc }}</p>
+  {% if id == 'cv' %}<div class="exs">{% for q in EX.cv %}<p class="ex">“{{ q }}”</p>{% endfor %}</div>{% elif EX[id] %}<p class="ex">“{{ EX[id][0] }}”</p>{% endif %}
+  <span class="ml">Choose{{ icon('arrow') }}</span></a>{% endfor %}</div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='dm.js') }}"></script>{% endblock %}

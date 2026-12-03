@@ -196,7 +196,6 @@
 </style>{% endblock %}
 {% block main %}
 <div class="qbp v3 v4 dm dmx">
-{% if not current_user.email_verified_at %}<p class="notice small dmnote">Check your inbox to confirm your email. You can keep practising in the meantime.</p>{% endif %}
 {% for d in generating %}<a class="item dmnote" href="{{ url_for('portal.session_view', attempt_id=d.latest.id) }}" style="text-decoration:none;color:inherit"><div class="row"><span class="spinner"></span><b>Preparing your questions: {{ d.title }}</b></div><span class="mute small">Open</span></a>{% endfor %}
  <section class="qhero glow dmhero">
   <div class="hl"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.3 1.8 1.2 2.8 2.3 3.1C11 9 11.5 5.6 12 3z"/></svg><span id="greet" data-name="{{ current_user.first_name }}">Hello, {{ current_user.first_name }}</span></span>

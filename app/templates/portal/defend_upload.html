@@ -1,8 +1,18 @@
-{% extends "base.html" %}{% block title %}Upload your work{% endblock %}
+{% extends "base.html" %}{% from "_dm.html" import icon, steps %}{% block title %}Upload your work{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">{% endblock %}
 {% block main %}
-<div class="head"><div><p class="eyebrow">New defence · step 2 of 3 · {{ wt.label }}</p><h1>{{ 'Upload your CV' if wt.id=='cv' else 'Upload your work' }}</h1></div><a class="btn ghost" href="{{ url_for('portal.defend_new') }}">Change type</a></div>
-<form class="card stack" id="upform" method="post" enctype="multipart/form-data" style="max-width:640px;gap:16px" novalidate>
+{# Layout from the DefendMe prototype (#defend, step "Upload"); the form and its script are unchanged #}
+{% set EX = {'cv': 'Walk me through your CV in under two minutes.',
+ 'pitch': 'You value Tesco at 14x EBITDA. Sainsbury’s trades nearer 9x. Why should Tesco get a premium?',
+ 'case': 'Your DCF gives an equity value of £1.2bn. Which assumption moves that number the most?'} %}
+<div class="qbp v3 v4 dm">
+{{ steps(1) }}
+<div class="dmup">
+<div class="head"><div><p class="eyebrow">New defence · step 2 of 3 · {{ wt.label }}</p><h1>{{ 'Upload your CV' if wt.id=='cv' else (case.title if case else 'Upload your work') }}</h1></div><a class="btn ghost" href="{{ url_for('portal.cases') if case else url_for('portal.defend_new') }}">{{ 'Change case' if case else 'Change type' }}</a></div>
+<form class="card2 dmform stack" id="upform" method="post" enctype="multipart/form-data" novalidate>
  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ {% if case %}<input type="hidden" name="case" value="{{ case.i }}">
+ <div class="fb"><b>Case brief</b><p class="mute">{{ case.title }}. Spend about {{ case.minutes }} minutes working the case and make a clear recommendation, then save your answer as a PDF and upload it below. You’ll be asked about the numbers and calls in your answer.</p></div>{% endif %}
  <div class="drop">
   {% if wt.id == 'cv' and cv_file %}<label class="check"><input type="checkbox" name="use_saved_cv" id="usecv" value="1"> <span>Use the CV from my profile ({{ cv_file.original_name }})</span></label>{% endif %}
   <p id="fname">Text-based PDF, up to 30 pages and 25 MB. Scanned, image-only, password-protected and Excel files cannot be read.</p>
@@ -18,8 +28,13 @@
  <div id="busy" class="row hidden"><span class="spinner"></span><span class="mute">Uploading and reading your file<span id="pct"></span></span></div>
  <div class="row"><button class="btn" id="go">Start my defence</button></div>
 </form>
+<aside class="dmside"><div class="card2 glow"><p class="qlbl">What happens next</p><ol class="dmplan"><li>{{ icon('doc') }}<span>We read your file and pick out the claims an interviewer would test.</span></li><li>{{ icon('mic') }}<span>You answer 8 questions out loud. Re-record any answer.</span></li><li>{{ icon('check') }}<span>You get feedback on each answer, private to you.</span></li></ol>
+ {% if EX[wt.id] %}<div class="pane p-ans"><h5>{{ icon('eye') }}A question you might get</h5><p>{{ EX[wt.id] }}</p></div>{% endif %}</div>
+ <div class="card2"><p class="qlbl">{{ icon('check') }}Private by default</p><p class="d">Recordings and feedback are only visible to you. Nothing is ever shown to firms, and you can delete anything at any time.</p></div></aside>
+</div>
+</div>
 {% endblock %}
-{% block scripts %}<script>
+{% block scripts %}<script src="{{ url_for('static', filename='dm.js') }}"></script><script>
 (()=>{const f=document.getElementById('file'),fn=document.getElementById('fname'),err=document.getElementById('err'),form=document.getElementById('upform');
 const team=document.getElementById('team');if(team)team.onchange=()=>document.getElementById('teamf').classList.toggle('hidden',!team.checked);
 f.onchange=()=>{const x=f.files[0];if(!x)return;err.textContent='';

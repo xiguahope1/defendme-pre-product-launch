@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Case library{% endblock %}
+{% block main %}<div class="head"><div><p class="eyebrow">Case library</p><h1>No work to defend yet? Start here.</h1></div></div>
+{% set tracks = ['All', 'DCF', 'LBO', 'M&A', 'Equity research'] %}
+<div class="row" style="margin-bottom:16px" role="group" aria-label="Filter by track">{% for t in tracks %}<button class="chip" type="button" data-track="{{ t }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ t }}</button>{% endfor %}</div>
+<div class="grid" id="cases">{% for c in cases %}
+ <div class="card" style="display:grid;gap:10px" data-track="{{ c.track }}">
+  <div class="row"><span class="tag">{{ c.track }}</span><span class="tag">{{ c.minutes }} min</span><span class="tag">{{ c.level }}</span></div>
+  <h3>{{ c.title }}</h3>
+  <a class="btn ghost" href="{{ url_for('portal.defend_upload', work_type='case', case=loop.index0) }}" style="justify-self:start">Start case</a>
+ </div>{% endfor %}</div>
+<p class="mute small" style="margin-top:14px">Sample cases. Real cases will be written with practitioners.</p>{% endblock %}
+{% block scripts %}<script>
+document.addEventListener('click',e=>{const b=e.target.closest('[data-track].chip');if(!b)return;const t=b.dataset.track;
+ document.querySelectorAll('.chip[data-track]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('#cases [data-track]').forEach(c=>c.hidden=t!=='All'&&c.dataset.track!==t)});
+</script>{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_macros.html" import dialog_js %}{% block title %}Resources{% endblock %}
+{% block head %}<style>
+.res .card{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;display:grid;gap:6px;align-content:start;text-decoration:none}
+.res .card:hover{border-color:var(--stone-400)}
+.resd{max-width:620px}.resd .stack{display:grid;gap:14px}.resd ol{margin:0;padding-left:20px;display:grid;gap:6px}
+</style>{% endblock %}
+{% block main %}<div class="head"><div><p class="eyebrow">Free resources</p><h1>Everything you need before you defend.</h1></div></div>
+{% set R = [
+ ('cvt', 'Finance CV template', 'One page, built around work you can defend.'),
+ ('sq', 'IB question bank', 'Technicals, sectors and desks, with hints, answers and timed flashcards.'),
+ ('spt', 'Stock pitch template', 'Thesis, valuation, risks and catalysts on one page.'),
+ ('cs', 'Cheat sheets', 'DCF, LBO, accretion and dilution, three statements.'),
+ ('wcv', '“Walk me through your CV” guide', 'How to structure the answer, and common mistakes.'),
+ ('cal', 'UK recruiting calendar', 'When applications open and close, by firm type.')] %}
+<div class="grid res">{% for id, t, d in R %}
+ {% if id == 'sq' %}<a class="card" href="{{ url_for('portal.questions') }}"><h3>{{ t }}</h3><p class="mute">{{ d }}</p></a>
+ {% else %}<button class="card" type="button" data-dialog="res-{{ id }}"><h3>{{ t }}</h3><p class="mute">{{ d }}</p></button>{% endif %}
+{% endfor %}</div>
+
+<dialog id="res-cvt" class="resd"><div class="stack"><h2>Finance CV template</h2><p class="mute">One page. Every line should be something you can defend for two minutes.</p>
+ <table><tr><th>Section</th><th>What goes in</th></tr><tr><td>Education</td><td>Degree, expected grade, relevant modules</td></tr><tr><td>Experience</td><td>Action, the number, the result: “Built a DCF for a £40m sell-side mandate; valuation used in the client pitch”</td></tr><tr><td>Projects</td><td>Stock pitches, case competitions, models, with your call</td></tr><tr><td>Skills</td><td>Excel, modelling, languages. No soft skills list</td></tr></table>
+ <div class="row"><a class="btn" href="{{ url_for('portal.defend_upload', work_type='cv') }}">Now defend your CV</a><button class="btn ghost" type="button" data-close>Close</button></div></div></dialog>
+
+<dialog id="res-spt" class="resd"><div class="stack"><h2>Stock pitch template</h2>
+ <ol><li><b>Call:</b> buy or sell, target price, upside</li><li><b>Thesis:</b> two or three reasons the market is wrong</li><li><b>Valuation:</b> method, key multiple, how you got there</li><li><b>Risks:</b> what breaks the thesis</li><li><b>Catalyst:</b> what makes the price move, and when</li></ol>
+ <div class="row"><a class="btn" href="{{ url_for('portal.defend_upload', work_type='pitch') }}">Upload your pitch and defend it</a><button class="btn ghost" type="button" data-close>Close</button></div></div></dialog>
+
+<dialog id="res-cs" class="resd"><div class="stack"><h2>Cheat sheets</h2><div class="list">
+ <div class="fb"><b>DCF</b><p>Forecast free cash flow, discount at WACC, add terminal value, subtract net debt for equity value.</p></div>
+ <div class="fb"><b>LBO</b><p>Buy with mostly debt, pay it down with cash flow, sell later. Returns come from earnings growth, debt paydown and multiple change.</p></div>
+ <div class="fb"><b>Accretion and dilution</b><p>A deal is accretive if the buyer’s earnings per share rise after the deal. Cheap financing and a low price help.</p></div>
+ <div class="fb"><b>Three statements</b><p>Net income starts the cash flow statement; cash flow changes cash on the balance sheet.</p></div></div>
+ <div class="row"><button class="btn ghost" type="button" data-close>Close</button></div></div></dialog>
+
+<dialog id="res-wcv" class="resd"><div class="stack"><h2>“Walk me through your CV”</h2>
+ <ol><li>Start with where you are now, in one line.</li><li>Pick two experiences and say what you did, with a number.</li><li>Link each step to why you want this role.</li><li>Finish under two minutes, on why this firm.</li></ol>
+ <p class="mute">Common mistakes: reading the CV line by line, no numbers, no ending.</p>
+ <div class="row"><a class="btn" href="{{ url_for('portal.defend_upload', work_type='cv') }}">Record yours</a><button class="btn ghost" type="button" data-close>Close</button></div></div></dialog>
+
+<dialog id="res-cal" class="resd"><div class="stack"><h2>UK recruiting calendar</h2><p class="mute small">Typical windows. Check each firm’s site for exact dates.</p>
+ <table><tr><th>Programme</th><th>Opens</th><th>Closes</th></tr><tr><td>Bank summer internships</td><td>Jul to Sep</td><td>Oct to Dec</td></tr><tr><td>Spring weeks</td><td>Sep to Oct</td><td>Nov to Jan</td></tr><tr><td>Boutique internships</td><td>Oct to Jan</td><td>Rolling</td></tr><tr><td>Graduate analyst roles</td><td>Jul to Sep</td><td>Oct to Dec</td></tr></table>
+ <div class="row"><button class="btn ghost" type="button" data-close>Close</button></div></div></dialog>
+{% endblock %}
+{% block scripts %}{{ dialog_js() }}
+<script>document.addEventListener('click',e=>{const d=e.target.closest('dialog.resd');if(d&&e.target===d)d.close()});</script>{% endblock %}
