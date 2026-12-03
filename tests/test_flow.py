@@ -318,7 +318,7 @@ def test_dashboard_uses_own_name_and_real_questions(app):
     signup(c)
     page = c.get("/product/").get_data(as_text=True)
     assert 'data-name="Amelia"' in page and "Example · from a CV" in page and "No defences yet" in page
-    assert "question bank" not in page.lower()
+    assert "question bank" not in page.split('<main id="main">', 1)[1].lower()  # the menu links to it; the dashboard body doesn't
     aid = upload(c, make_pdf()).location.rsplit("/", 1)[-1]
     with app.app_context():
         work_once()
@@ -327,3 +327,26 @@ def test_dashboard_uses_own_name_and_real_questions(app):
     assert "From Tesco" in page and first_q[:30] in page and "Example · from a CV" not in page
     c.post("/product/interview-date", data={"interview_date": "2099-01-01"})
     assert "days to go" in c.get("/product/").get_data(as_text=True)
+
+
+def test_question_bank_case_library_and_resources(app):
+    c = app.test_client()
+    # the question bank opens without an account, as in the prototype; the others need one
+    assert "qbank.js" in c.get("/product/questions").get_data(as_text=True)
+    assert "/login" in c.get("/product/cases").location and "/login" in c.get("/product/resources").location
+    signup(c)
+    menu = c.get("/product/").get_data(as_text=True)
+    for label in ("Question bank", "Defend your work", "Case library", "Resources", "My defences"):
+        assert label in menu
+    assert "Is this acquisition accretive?" in c.get("/product/cases").get_data(as_text=True)
+    assert "UK recruiting calendar" in c.get("/product/resources").get_data(as_text=True)
+    assert "Starter case" in c.get("/product/defend/new").get_data(as_text=True)
+    # a starter case needs a case from the library, and the defence is named after it
+    assert c.get("/product/defend/new/case").location.endswith("/product/cases")
+    assert "Case brief" in c.get("/product/defend/new/case?case=2").get_data(as_text=True)
+    r = upload(c, make_pdf(), work_type="case", case="2")
+    assert r.status_code == 302
+    with app.app_context():
+        d = Defence.query.one()
+        assert d.title == "Is this acquisition accretive?" and d.work_type == "case"
+        assert d.other_description == "Starter case: Is this acquisition accretive?"
